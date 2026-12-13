@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.pyc
+
+# Measurement scratch
+*.log
+results.jsonl
+native-equivalence-report.json
