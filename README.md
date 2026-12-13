@@ -4,6 +4,11 @@ These helpers operate on the dataset repository (`~/Code/program-reduction-datas
 by default, override with `DATASET_ROOT`); they are not part of the dataset
 itself and live here so the dataset repository stays data-only.
 
+`docs/ORACLE-EXECUTION-MODELS.md` holds the measured numbers for the oracle
+execution models (per-stage timings, per-candidate cost of each model,
+concurrency throughput, the equivalence recipe, and the pitfalls that were
+hit). It describes how the **tools** behave, not what the dataset contains.
+
 | Tool | Purpose |
 |---|---|
 | `import_target.py` | Import an upstream benchmark target into the dataset |
