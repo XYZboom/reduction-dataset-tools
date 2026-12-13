@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 DATASET_ROOT = Path(os.environ.get(
     "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
@@ -16,10 +17,10 @@ DATASET_ROOT = Path(os.environ.get(
 
 def main() -> int:
     datasets = DATASET_ROOT / "datasets"
-    entries = []
+    entries: list[dict[str, Any]] = []
     for meta_path in sorted(datasets.glob("*/*/metadata.json")):
         metadata = json.loads(meta_path.read_text(encoding="utf-8"))
-        entries.append({
+        entry = {
             "entry_id": metadata["entry_id"],
             "compiler": metadata["compiler"],
             "bug_id": metadata["bug_id"],
@@ -31,9 +32,16 @@ def main() -> int:
             "canonical_oracle_sha256": metadata["oracle"]["canonical_sha256"],
             "oracle_variants": [v["path"] for v in metadata.get("oracle", {}).get("variants", [])],
             "num_golden": len(metadata.get("golden", [])),
-            "num_trajectory_candidates": metadata.get("trajectory", {}).get("num_candidates"),
             "source": metadata["source"],
-        })
+        }
+        # Only present when the entry actually carries a trajectory.
+        trajectory = metadata.get("trajectory")
+        if trajectory:
+            entry["trajectory"] = {
+                "labels_path": trajectory["labels_path"],
+                "num_candidates": trajectory["num_candidates"],
+            }
+        entries.append(entry)
 
     manifest = {
         "schema_version": 1,

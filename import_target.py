@@ -48,6 +48,56 @@ def git_head(repo: Path) -> str | None:
     return out.stdout.strip() or None
 
 
+def git_toplevel(repo: Path) -> Path | None:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=15, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    top = out.stdout.strip()
+    return Path(top) if top else None
+
+
+def git_remote_url(repo: Path) -> str | None:
+    """Return the upstream remote in https form, so provenance is portable."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo), "remote", "get-url", "origin"],
+            capture_output=True, text=True, timeout=15, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    url = out.stdout.strip()
+    if not url:
+        return None
+    if url.startswith("git@"):
+        # git@github.com:owner/name.git -> https://github.com/owner/name
+        host_and_path = url[len("git@"):]
+        host, _, path = host_and_path.partition(":")
+        path = path.removesuffix(".git")
+        return f"https://{host}/{path}"
+    if url.startswith("http"):
+        return url.removesuffix(".git")
+    return url
+
+
+def portable_source(source_dir: Path, source_repo: Path | None) -> tuple[str | None, str]:
+    """Describe where the upstream copy came from without machine-specific paths.
+
+    Returns (repo url, path relative to the repository root).
+    """
+    repo_root = git_toplevel(source_repo or source_dir)
+    if repo_root is None:
+        return (git_remote_url(source_repo) if source_repo else None, source_dir.name)
+    try:
+        relative = source_dir.relative_to(repo_root).as_posix()
+    except ValueError:
+        relative = source_dir.name
+    return (git_remote_url(repo_root), relative)
+
+
 def docker_image_id(image: str) -> str:
     out = subprocess.run(
         ["docker", "image", "inspect", image, "--format", "{{.Id}}"],
@@ -105,6 +155,8 @@ def main() -> int:
     # golden/: known-valid reduced programs.
     golden_dir = entry_dir / "golden"
     golden_dir.mkdir(exist_ok=True)
+    source_repo = Path(args.source_repo) if args.source_repo else source_dir
+    repo_url, repo_relative_path = portable_source(source_dir, source_repo)
     golden: list[dict] = []
     for candidate in sorted(source_dir.glob("golden*")):
         if not candidate.is_file():
@@ -113,12 +165,11 @@ def main() -> int:
         golden.append({
             "path": f"golden/{candidate.name}",
             "sha256": sha256_file(golden_dir / candidate.name),
-            "origin": f"{source_dir}/{candidate.name}",
+            "origin": f"{repo_relative_path}/{candidate.name}",
             "expected_verdict": "preserved",
         })
 
     image_id = docker_image_id(args.image)
-    source_repo = Path(args.source_repo) if args.source_repo else source_dir
 
     metadata = {
         "entry_id": entry_id,
@@ -129,8 +180,8 @@ def main() -> int:
         "image": args.image,
         "image_id": image_id,
         "source": {
-            "repo": str(source_repo),
-            "path": str(source_dir),
+            "repo": repo_url,
+            "path": repo_relative_path,
             "git_head": git_head(source_repo),
             "imported_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "notes": args.notes,
