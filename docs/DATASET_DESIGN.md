@@ -104,7 +104,7 @@ program-reduction-dataset/
   "image_id": "sha256:...",
   "image_build": {
     "dockerfile": "docker/Dockerfile.clang-22382",
-    "base_image": "program-reduction/oracle-base:14.04",
+    "base_image": "program-reduction/toolchain-clang:latest",
     "base_dockerfile": "docker/Dockerfile.base",
     "required_layers": ["clang-3.6.0-debug", "clang-7.1.0", "gcc-7.1.0"],
     "build_script": "docker/build-all.sh"
@@ -163,16 +163,20 @@ program-reduction-dataset/
 | gcc-5.1.0 | ~1.5GB | 3 bugs | BADCC/GOODCC |
 | gcc-7.1.0 | ~1.5GB | 4 bugs | GOODCC |
 
-## 预计存储占用
+## 存储占用
 
-| 层级 | 预计大小 | 说明 |
+| 层级 | 实测大小 | 说明 |
 |------|---------|------|
-| oracle-base:14.04 | ~2 GB | Ubuntu 14.04 + build deps |
-| 11 编译器层 | ~16 GB | 11 × ~1.5GB |
-| 35 条目组合层 | ~350 MB | 35 × ~10MB (predict.sh + input + metadata) |
-| **总计** | **~18 GB** | vs 单独构建 35×10GB=350GB，**节省 95%+** |
+| runtime:14.04 | 242 MB | oracle 镜像的运行时基础镜像 |
+| 6 个 LLVM 层 | ~7 GB | 3.4.2 - 7.1.0，每个由源码构建 |
+| 5 个 GCC 层 | ~3.6 GB | 4.8.0 - 7.1.0，每个由源码构建 |
+| compcert-3.5 | 563 MB | CompCert 参考编译器 |
+| 2 个 compilerrt 层 | ~3.2 GB | clang 的 sanitizer 运行时（32/64 位） |
+| 2 个工具链层 | ~6.9 GB | 按编译器家族组合，各条目共享 |
+| 33 个条目层 | 0 字节额外 | 条目层只设 WORKDIR 与 ENTRYPOINT |
+| **总计** | **~21 GB** | vs 单独构建 33×4.3GB，**节省 85%+** |
 
-## 条目列表 (34 个)
+## 条目列表 (33 个)
 
 ### Clang (17 个)
 - clang-18556, clang-18596, clang-19595, clang-20680
@@ -192,7 +196,7 @@ program-reduction-dataset/
 ## 实现顺序建议
 
 1. **基础设施** (已完成)
-   - oracle-base:14.04
+   - runtime:14.04
    - clang-3.6.0 (debug) - 核心层
    - clang-7.1.0 - 共享参考层
    - gcc-4.8.0, gcc-7.1.0

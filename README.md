@@ -54,7 +54,8 @@ is the upstream `benchmark/gcc-59903-parallel/r.sh`; the rules are in
 # 1. write the parallel oracle of the entry
 #    -> oracles/<entry-id>.oracle.sh  (see templates/oracle-parallel.skel.md)
 # 2. regenerate the entry (seed program, predict.sh, metadata, image recipe)
-python3 generate_entries.py --base-image program-reduction/oracle-base:perses
+python3 generate_entries.py \
+    --family-images clang=program-reduction/toolchain-clang:latest,gcc=program-reduction/toolchain-gcc:latest
 # 3. refresh the hashes
 python3 update_entry.py --entry <entry-id>
 # 4. the three gates

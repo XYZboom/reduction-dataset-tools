@@ -9,7 +9,7 @@ For each entry the entry's own ``predict.sh`` is run on the entry's seed program
     exit 125 the check could not be carried out (image missing, harness problem)
 
 Usage:
-    python3 check_entries.py --image program-reduction/oracle-base:perses [--jobs 8]
+    python3 check_entries.py [--jobs 8]
 """
 from __future__ import annotations
 

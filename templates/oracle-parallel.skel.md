@@ -92,14 +92,14 @@ cp benchmark/<entry-id>/r.sh     /tmp/<entry>-upstream.sh
 mkdir -p /tmp/<entry>-check && cd /tmp/<entry>-check && cp /tmp/<entry>-seed.c small.c
 docker run --rm --network none --cpus 2 --memory 4g \
   -v /tmp/<entry>-check:/results -w /results --entrypoint /bin/bash \
-  program-reduction/oracle-base:perses \
+  program-reduction/<entry-id>:latest \
   -c 'cd /results && bash /path/to/your/oracle.sh; echo "PARALLEL_EXIT=$?"'
 # expect PARALLEL_EXIT=0
 
 # and the upstream oracle on the same seed, for comparison
 docker run --rm --network none --cpus 2 --memory 4g \
   -v /tmp/<entry>-check:/results -w /results --entrypoint /bin/bash \
-  program-reduction/oracle-base:perses \
+  program-reduction/<entry-id>:latest \
   -c 'cd /results && bash r.sh; echo "UPSTREAM_EXIT=$?"'
 # expect UPSTREAM_EXIT=0
 ```

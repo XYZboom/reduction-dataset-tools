@@ -66,11 +66,11 @@ for entry in "${ENTRIES[@]}"; do
   "image_id": "sha256:PLACEHOLDER_TO_BE_FILLED_AFTER_BUILD",
   "image_build": {
     "dockerfile": "Dockerfile",
-    "base_image": "program-reduction/oracle-base:14.04",
-    "base_dockerfile": "docker/Dockerfile.base",
+    "base_image": "program-reduction/toolchain-clang:latest",
+    "base_dockerfile": "docker/Dockerfile.toolchain-clang",
     "required_layers": [],
     "build_script": "docker/build-all.sh",
-    "note": "Layer sharing: base image contains Ubuntu 14.04 + build tools; this image adds required compilers"
+    "note": "the toolchain image already ships every compiler this entry's oracle calls"
   },
   "source": {
     "repo": "https://github.com/XYZboom/perses",
