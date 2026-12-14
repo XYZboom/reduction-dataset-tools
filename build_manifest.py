@@ -49,7 +49,9 @@ def main() -> int:
         "compilers": sorted({entry["compiler"] for entry in entries}),
         "entries": entries,
     }
-    out = datasets / "manifest.json"
+    # The manifest is a build-time index: it is written next to the tools, not
+    # into the dataset repository (the dataset holds only what a user needs).
+    out = Path(__file__).resolve().parent / "datasets-manifest.json"
     out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {out} ({len(entries)} entries, compilers: {manifest['compilers']})")
     return 0

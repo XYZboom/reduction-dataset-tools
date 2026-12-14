@@ -1,0 +1,222 @@
+#!/bin/bash
+
+# --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
+
+# Longest per-process wall cap in this script is 10s (enforced by `timeout`);
+# set the CPU limit to 2x=20s so real runs finish, but a process that outlives
+# `timeout` (e.g. a compiler grandchild orphaned when its driver was SIGKILLed) is
+# reaped by the kernel via RLIMIT_CPU, which `timeout` cannot reach across reparenting.
+# The value below is in CPU seconds (ulimit -t sets RLIMIT_CPU).
+ulimit -t 20
+BADCC1=()
+BADCC2=("clang-3.6.0 -O1")
+BADCC3=()
+MODE=("-m64")
+
+# need to configure this part
+#BADCC1=("clang-7.1.0 -O3")  # compilation failures
+#BADCC2=() # exec failures
+#BADCC3=() # wrong results
+#MODE=-m64
+
+GOODCC=("gcc-4.8.0 -O0")
+TIMEOUTCC=10
+TIMEOUTEXE=2
+TIMEOUTCCOMP=10
+CFILE=small.c
+CFLAG="-o t"
+CLANGFC="clang-7.1.0 -m64 -O0 -Wall -fwrapv -ftrapv -fsanitize=undefined,address"
+
+# --- scheduler ---------------------------------------------------------
+WORK_DIR=$(pwd)
+CFILE_ABS="$WORK_DIR/$CFILE"
+
+CLEANUP_DIRS=()
+cleanup() { for dir in "${CLEANUP_DIRS[@]}"; do rm -rf "$dir"; done; }
+trap cleanup EXIT
+
+SHARED_DIR=$(mktemp -d "/tmp/parallel_r_shared.XXXXXX")
+CLEANUP_DIRS+=("$SHARED_DIR")
+REF_FILE="$SHARED_DIR/out0.txt"        # reference output of the CLANGFC stage
+GOOD0_FILE="$SHARED_DIR/good0.txt"     # reference output of GOODCC[0] (index-style upstream scripts)
+
+# launch <label> <function> [args...] -- runs the function in its own
+# temporary directory, concurrently with the other launched jobs
+launch() {
+    local label=$1
+    shift
+    local tmp_dir
+    tmp_dir=$(mktemp -d "/tmp/parallel_r_$label.XXXXXX")
+    CLEANUP_DIRS+=("$tmp_dir")
+
+    (
+        cp "$CFILE_ABS" "$tmp_dir/" || exit 1
+        cd "$tmp_dir" || exit 1
+        "$@"
+    ) &
+    LAST_PID=$!
+}
+
+# wait_all <pid>... -- waits for all jobs; if any of them failed, kill the
+# rest and exit 1 (same verdict as the serial upstream script)
+wait_all() {
+    local pids=("$@")
+    local count=${#pids[@]}
+    local status
+    while [ "$count" -gt 0 ]; do
+        wait -n
+        status=$?
+        if [ "$status" -ne 0 ]; then
+            kill "${pids[@]}" 2>/dev/null
+            wait 2>/dev/null
+            exit 1
+        fi
+        count=$((count - 1))
+    done
+}
+
+# --- phase-1 jobs: the checks that do not depend on each other ----------
+
+# sanity compile of clang with the upstream warning filters
+check_sanity_clang() {
+    timeout -s 9 $TIMEOUTCC clang-7.1.0 -pedantic -O0 -c $CFILE > out.txt 2>&1 \
+    && ! grep -q 'conversions than data arguments' out.txt \
+    && ! grep -q 'incompatible redeclaration' out.txt \
+    && ! grep -q 'ordered comparison between pointer' out.txt \
+    && ! grep -q 'eliding middle term' out.txt \
+    && ! grep -q 'invalid in C99' out.txt \
+    && ! grep -q 'should return a value' out.txt \
+    && ! grep -q 'uninitialized' out.txt \
+    && ! grep -q 'incompatible pointer to' out.txt \
+    && ! grep -q 'incompatible integer to' out.txt \
+    && ! grep -q 'type specifier missing' out.txt
+}
+
+# sanity compile of gcc with the upstream warning filters
+check_sanity_gcc() {
+    timeout -s 9 $TIMEOUTCC gcc -O0 $CFILE > outa.txt 2>&1 \
+    && ! grep -q uninitialized outa.txt \
+    && ! grep -q 'division by zero' outa.txt \
+    && ! grep -q 'without a cast' outa.txt \
+    && ! grep -q 'control reaches end' outa.txt \
+    && ! grep -q 'return type defaults' outa.txt \
+    && ! grep -q 'cast from pointer to integer' outa.txt \
+    && ! grep -q 'useless type name in empty declaration' outa.txt \
+    && ! grep -q 'no semicolon at end' outa.txt \
+    && ! grep -q 'type defaults to' outa.txt \
+    && ! grep -q 'too few arguments for format' outa.txt \
+    && ! grep -q 'incompatible pointer' outa.txt \
+    && ! grep -q 'ordered comparison of pointer with integer' outa.txt \
+    && ! grep -q 'declaration does not declare anything' outa.txt \
+    && ! grep -q 'expects type' outa.txt \
+    && ! grep -q 'pointer from integer' outa.txt \
+    && ! grep -q 'excess elements in struct initializer' outa.txt \
+    && ! grep -q 'return type of \‘main\’ is not \‘int\’' outa.txt \
+    && ! grep -q 'comparison between pointer and integer' outa.txt
+}
+
+# CompCert validation stage (upstream: mandatory, independent of the
+# other stages)
+check_compcert() {
+    timeout -s 9 $TIMEOUTCCOMP ccomp -interp -fall $CFILE >&/dev/null
+}
+
+# reference build + run, producing out0.txt
+check_reference() {
+    timeout -s 9 $TIMEOUTCC $CLANGFC $CFLAG -m64 $CFILE >&/dev/null || return 1
+    (timeout -s 9 $TIMEOUTEXE ./t > out0.txt 2>&1) >&/dev/null || return 1
+    if grep -q "runtime error" out0.txt; then
+        return 1
+    fi
+
+    cp out0.txt "$REF_FILE" || return 1
+}
+
+# good compiler: compile, run, and reproduce the reference output
+check_good_cc() {
+    local cc="$1"
+    local ref_file="$2"
+
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE >&/dev/null || return 1
+    (timeout -s 9 $TIMEOUTEXE ./t > out1.txt 2>&1) >&/dev/null || return 1
+    diff -q "$ref_file" out1.txt > /dev/null
+}
+
+# bad compiler: the upstream script expects the crash signature in the
+# compiler output
+check_bad_cc_ice() {
+    local cc="$1"
+    local mode="$2"
+
+    (timeout -s 9 $TIMEOUTCC $cc $CFLAG $mode $CFILE > out2.txt 2>&1) >&/dev/null
+    grep -q 'internal compiler error' out2.txt \
+      || grep -q 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt
+}
+
+# bad compiler: the upstream script expects a specific execution exit code
+check_bad_cc_exec() {
+    local cc="$1"
+    local mode="$2"
+    local expected="$3"
+
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $mode $CFILE >&/dev/null || return 1
+    (timeout -s 9 $TIMEOUTEXE ./t > out2.txt 2>&1) >&/dev/null
+    local ret=$?
+    [ "$ret" -eq "$expected" ]
+}
+
+# bad compiler: the upstream script expects a wrong (different) result
+check_bad_cc_wrong() {
+    local cc="$1"
+    local mode="$2"
+    local ref_file="$3"
+
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $mode $CFILE >&/dev/null || return 1
+    (timeout -s 9 $TIMEOUTEXE ./t > out2.txt 2>&1) >&/dev/null || return 1
+    if diff -q "$ref_file" out2.txt > /dev/null; then
+        return 1
+    fi
+    return 0
+}
+
+# --- phase 1: the checks that do not depend on each other ---------------
+pids=()
+launch sanity_clang check_sanity_clang
+pids+=("$LAST_PID")
+launch sanity_gcc check_sanity_gcc
+pids+=("$LAST_PID")
+launch compcert check_compcert
+pids+=("$LAST_PID")
+launch reference check_reference
+pids+=("$LAST_PID")
+wait_all "${pids[@]}"
+pids=()
+
+# --- phase 2: the checks that need the reference output
+pids=()
+for cc in "${GOODCC[@]}"; do
+    launch "good_${cc// /-}" check_good_cc "$cc" "$REF_FILE"
+    pids+=("$LAST_PID")
+done
+for cc in "${BADCC1[@]}"; do
+    for mode in "${MODE[@]}"; do
+        launch "bad1_${cc// /-}" check_bad_cc_ice "$cc" "$mode"
+        pids+=("$LAST_PID")
+    done
+done
+for cc in "${BADCC2[@]}"; do
+    for mode in "${MODE[@]}"; do
+        launch "bad2_${cc// /-}" check_bad_cc_exec "$cc" "$mode" "136"
+        pids+=("$LAST_PID")
+    done
+done
+for cc in "${BADCC3[@]}"; do
+    for mode in "${MODE[@]}"; do
+        launch "bad3_${cc// /-}" check_bad_cc_wrong "$cc" "$mode" "$REF_FILE"
+        pids+=("$LAST_PID")
+    done
+done
+
+wait_all "${pids[@]}"
+
+exit 0

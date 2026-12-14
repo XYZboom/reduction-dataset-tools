@@ -25,6 +25,46 @@ hit). It describes how the **tools** behave, not what the dataset contains.
 | `compare_execution_modes.sh` | Throughput and verdict agreement of the two docker modes |
 | `sweep_throughput.sh` | mode x cpus x jobs sweep |
 | `measure_daemon_cost.sh` | dockerd cost: container creation vs exec attach |
+| `generate_entries.py` | Regenerate every entry from the upstream benchmark (seed, parallel oracle, metadata, image recipe) |
+| `check_entries.py` | Every entry must reproduce its own defect through its own `predict.sh` |
+| `check_equivalence.py` | The parallel oracle must decide exactly like the upstream oracle on the seed and on mutations of it |
+| `check_reproduction.py` | The upstream oracle on the seed, inside the oracle image |
+
+## Directory layout
+
+```
+templates/predict.sh.tmpl        the entry script: driver + embedded oracle
+templates/docker-up.sh.tmpl      the container-pool helper of an entry
+templates/docker-down.sh.tmpl    the container-pool helper of an entry
+templates/oracle-parallel.skel.md  how a parallel oracle is written
+oracles/<entry-id>.oracle.sh     the parallel oracle of one entry
+schemas/                         the entry schema (build-time artefact)
+scripts/                         build-time helper scripts
+docs/                            design notes and measured numbers
+```
+
+## Producing an entry
+
+The oracle of an entry is the **upstream Perses oracle of that bug with its
+independent compile stages scheduled concurrently**. The model implementation
+is the upstream `benchmark/gcc-59903-parallel/r.sh`; the rules are in
+`templates/oracle-parallel.skel.md`.
+
+```bash
+# 1. write the parallel oracle of the entry
+#    -> oracles/<entry-id>.oracle.sh  (see templates/oracle-parallel.skel.md)
+# 2. regenerate the entry (seed program, predict.sh, metadata, image recipe)
+python3 generate_entries.py --base-image program-reduction/oracle-base:perses
+# 3. refresh the hashes
+python3 update_entry.py --entry <entry-id>
+# 4. the three gates
+python3 check_equivalence.py --entry <entry-id>   # parallel == upstream verdict
+python3 check_entries.py --entry <entry-id>        # the entry reproduces its defect
+python3 validate_dataset.py                       # hashes and entry contract
+```
+
+Never hand-edit an entry in the dataset repository: change the oracle or the
+templates here, then regenerate.
 
 ## Environment
 

@@ -26,7 +26,9 @@ from pathlib import Path
 DATASET_ROOT = Path(os.environ.get(
     "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
 ))
-SCHEMA = DATASET_ROOT / "schemas" / "dataset-entry.schema.json"
+# The entry schema is a build-time artefact: it lives with the tools, not in
+# the dataset repository (the dataset holds only what a user needs).
+SCHEMA = Path(__file__).resolve().parent / "schemas" / "dataset-entry.schema.json"
 
 
 def sha256_file(path: Path) -> str:

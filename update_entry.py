@@ -48,7 +48,7 @@ def main() -> int:
         if trajectory_dir.exists():
             shutil.rmtree(trajectory_dir)
         subprocess_run = [
-            "python3", str(DATASET_ROOT / "tools" / "extract_trajectory.py"),
+            "python3", str(Path(__file__).resolve().parent / "extract_trajectory.py"),
             "--run", str(args.trajectory_run), "--out", str(trajectory_dir),
         ]
         import subprocess

@@ -15,7 +15,7 @@ from pathlib import Path
 DATASET_ROOT = Path(os.environ.get(
     "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
 ))
-REQUIRED_FILES = ["input/small.c", "oracle/r.sh", "metadata.json"]
+REQUIRED_FILES = ["input/small.c", "predict.sh", "metadata.json"]
 
 
 def sha256_file(path: Path) -> str:
