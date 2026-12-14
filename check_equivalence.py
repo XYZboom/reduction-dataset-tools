@@ -40,17 +40,34 @@ def entry_ids() -> list[str]:
     return out
 
 
-def mutants(seed: str) -> dict[str, str]:
+def mutants(seed: str, language: str = "c") -> dict[str, str]:
     """Deterministic candidate set: the seed plus a few mutations."""
     lines = seed.split("\n")
     out = {"seed": seed}
-    out["seed+comment"] = seed + "\n/* harmless addition */\n"
-    out["truncated_half"] = "\n".join(lines[: max(1, len(lines) // 2)]) + "\n"
-    out["tail_removed"] = "\n".join(lines[: max(1, len(lines) - 20)]) + "\n"
-    broken = list(lines)
-    if len(broken) > 3:
-        broken[3] = "int broken_symbol_xyz;"
-    out["broken_line"] = "\n".join(broken) + "\n"
+    if language == "rust":
+        out["seed+comment"] = seed + "\n// harmless addition\n"
+        out["truncated_half"] = "\n".join(lines[: max(1, len(lines) // 2)]) + "\n"
+        out["tail_removed"] = "\n".join(lines[: max(1, len(lines) - 20)]) + "\n"
+        broken = list(lines)
+        if len(broken) > 3:
+            broken[3] = "fn broken_symbol_xyz();"
+        out["broken_line"] = "\n".join(broken) + "\n"
+    elif language == "xml":
+        out["seed+comment"] = seed.replace("?>", "?><!-- harmless addition -->\n", 1)
+        out["truncated_half"] = "\n".join(lines[: max(1, len(lines) // 2)]) + "\n"
+        out["tail_removed"] = "\n".join(lines[: max(1, len(lines) - 20)]) + "\n"
+        broken = list(lines)
+        if len(broken) > 3:
+            broken[3] = "<broken id=\"9999\" />"
+        out["broken_line"] = "\n".join(broken) + "\n"
+    else:
+        out["seed+comment"] = seed + "\n/* harmless addition */\n"
+        out["truncated_half"] = "\n".join(lines[: max(1, len(lines) // 2)]) + "\n"
+        out["tail_removed"] = "\n".join(lines[: max(1, len(lines) - 20)]) + "\n"
+        broken = list(lines)
+        if len(broken) > 3:
+            broken[3] = "int broken_symbol_xyz;"
+        out["broken_line"] = "\n".join(broken) + "\n"
     out["empty"] = ""
     return out
 
@@ -77,9 +94,16 @@ def run_oracle(workdir: Path, image: str, script_name: str, timeout: int) -> tup
 
 
 def check_entry(entry_id: str, image: str, timeout: int) -> dict:
-    upstream_script = UPSTREAM / entry_id / "r.sh"
+    # The upstream layout of the families: the C entries are directories of the
+    # benchmark root, the XML ones live in its xml subdirectory.
+    family = entry_id.split("-", 1)[0]
+    upstream_dir = (UPSTREAM / "xml" / entry_id if family == "xml"
+                    else UPSTREAM / entry_id)
+    upstream_script = upstream_dir / "r.sh"
     parallel_script = ORACLE_DIR / f"{entry_id}.oracle.sh"
-    seed = (UPSTREAM / entry_id / "small.c").read_text(encoding="utf-8")
+    seed_name = {"rust": "mutant.rs", "xml": "input.xml"}.get(family, "small.c")
+    language = family if family in ("rust", "xml") else "c"
+    seed = (upstream_dir / seed_name).read_text(encoding="utf-8")
 
     if not parallel_script.is_file():
         return {"entry": entry_id, "verdict": "no_parallel_oracle", "mismatches": []}
@@ -88,10 +112,10 @@ def check_entry(entry_id: str, image: str, timeout: int) -> dict:
 
     mismatches = []
     times = {"upstream": 0.0, "parallel": 0.0}
-    for name, program in mutants(seed).items():
+    for name, program in mutants(seed, language).items():
         workdir = Path(tempfile.mkdtemp(prefix=f"equiv-{entry_id}-"))
         try:
-            (workdir / "small.c").write_text(program, encoding="utf-8")
+            (workdir / seed_name).write_text(program, encoding="utf-8")
             shutil.copy2(upstream_script, workdir / "r_upstream.sh")
             shutil.copy2(parallel_script, workdir / "r_parallel.sh")
             os.chmod(workdir, 0o777)

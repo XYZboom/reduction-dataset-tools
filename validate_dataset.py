@@ -13,7 +13,12 @@ import sys
 from pathlib import Path
 
 DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
-REQUIRED_FILES = ["input/small.c", "predict.sh", "metadata.json"]
+# Every entry carries a seed program, an entry point and its metadata.  The
+# name of the seed file depends on the family: small.c for the C entries,
+# mutant.rs for the Rust ones, input.xml for the XML ones.
+REQUIRED_FILES = ["predict.sh", "metadata.json"]
+SEED_FILES = {"clang": "input/small.c", "gcc": "input/small.c",
+              "rust": "input/mutant.rs", "xml": "input/input.xml"}
 
 
 def sha256_file(path: Path) -> str:
@@ -39,6 +44,12 @@ def validate_entry(entry_dir: Path) -> list[str]:
     for rel in REQUIRED_FILES:
         if not (entry_dir / rel).is_file():
             problems.append(f"{entry_dir.name}: missing required file '{rel}'")
+
+    # The seed program of the entry, as its family names it.
+    compiler = metadata.get("compiler", "")
+    seed_rel = SEED_FILES.get(compiler, "input/small.c")
+    if not (entry_dir / seed_rel).is_file():
+        problems.append(f"{entry_dir.name}: missing required file '{seed_rel}'")
 
     if metadata.get("compiler") and entry_dir.parent.name != metadata["compiler"]:
         problems.append(

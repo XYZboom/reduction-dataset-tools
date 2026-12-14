@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Check that every dataset entry reproduces its own defect *through the dataset*.
 
-For each entry the entry's own ``predict.sh`` is run on the entry's seed program
-(``input/small.c``).  The contract is:
+For each entry the entry's own ``predict.sh`` is run on the entry's seed
+program.  The contract is:
 
     exit 0   the seed still reproduces the defect (the entry is usable)
     exit 1   the seed does not reproduce the defect (the entry is broken)
     exit 125 the check could not be carried out (image missing, harness problem)
+
+The seed file is the one the entry's metadata names: ``input/small.c`` for the
+C entries, ``input/mutant.rs`` for the Rust ones, ``input/input.xml`` for the
+XML ones.
 
 Usage:
     python3 check_entries.py [--jobs 8]
@@ -35,10 +39,19 @@ def entry_dirs() -> list[Path]:
     return out
 
 
+def seed_of(entry_dir: Path) -> Path | None:
+    """The seed file of the entry, as its metadata names it."""
+    meta = json.loads((entry_dir / "metadata.json").read_text(encoding="utf-8"))
+    files = meta.get("input", {}).get("files", [])
+    if not files:
+        return None
+    return entry_dir / files[0]
+
+
 def check(entry_dir: Path, image: str | None, timeout: int) -> dict:
     entry_id = entry_dir.name
-    seed = entry_dir / "input" / "small.c"
-    if not seed.is_file():
+    seed = seed_of(entry_dir)
+    if seed is None or not seed.is_file():
         return {"entry": entry_id, "verdict": "no_seed", "exit_code": None, "seconds": 0.0}
 
     env = dict(os.environ)
@@ -49,7 +62,7 @@ def check(entry_dir: Path, image: str | None, timeout: int) -> dict:
     start = time.monotonic()
     try:
         proc = subprocess.run(
-            ["./predict.sh", "input/small.c"],
+            ["./predict.sh", str(seed.relative_to(entry_dir))],
             cwd=entry_dir, env=env, capture_output=True, text=True, timeout=timeout + 60,
         )
     except subprocess.TimeoutExpired:
