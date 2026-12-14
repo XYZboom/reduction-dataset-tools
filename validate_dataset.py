@@ -77,9 +77,13 @@ def validate_entry(entry_dir: Path) -> list[str]:
     # The trajectory's candidate programs are summarised by the labels file
     # rather than tracked one by one.
     trajectory_prefix = "trajectory/candidates/"
+    # The container pool's scratch is runtime state of the machine, not part of
+    # the entry: the pool's host directory and its state file.
+    scratch_prefixes = (trajectory_prefix, ".docker-pool/")
+    scratch_files = {".docker-pool.state"}
     untracked = {
         rel for rel in on_disk - tracked
-        if not rel.startswith(trajectory_prefix)
+        if not rel.startswith(scratch_prefixes) and rel not in scratch_files
     }
     for rel in sorted(untracked):
         problems.append(f"{entry_dir.name}: file '{rel}' is not tracked in metadata.json")

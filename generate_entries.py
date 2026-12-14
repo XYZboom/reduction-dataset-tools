@@ -102,6 +102,7 @@ def render(entry_id: str, oracle: str, image: str) -> str:
             .replace("{{ENTRY_ID}}", entry_id)
             .replace("{{ORACLE_UPSTREAM_PATH}}", f"benchmark/{entry_id}/r.sh")
             .replace("{{ORACLE_SHA256}}", hashlib.sha256(oracle.encode()).hexdigest())
+            .replace("{{CANDIDATE_NAME}}", "small.c")
             .replace("{{ORACLE_BODY}}", body)
             .replace("{{IMAGE}}", image))
 
