@@ -17,7 +17,7 @@ scheduling changes.
 `benchmark/gcc-59903-parallel/r.sh` (in the Perses fork) is the upstream model
 for "the same checks, scheduled concurrently".  Read it before writing one:
 
-    /home/xyzboom/Code/perses-semashrink/benchmark/gcc-59903-parallel/r.sh
+    benchmark/gcc-59903-parallel/r.sh
 
 ## Required structure
 
@@ -75,7 +75,7 @@ exit 0
 
 Write the oracle to
 
-    /home/xyzboom/Code/reduction-dataset-tools/oracles/<entry-id>.oracle.sh
+    reduction-dataset-tools/oracles/<entry-id>.oracle.sh
 
 The file is the **oracle half only** (everything above the `exit 0`), it is
 embedded verbatim into the entry's `predict.sh` and executed as `r.sh` inside
@@ -86,8 +86,8 @@ the container.
 Run the oracle inside the oracle image and show the result:
 
 ```bash
-cp /home/xyzboom/Code/perses-semashrink/benchmark/<entry-id>/small.c /tmp/<entry>-seed.c
-cp /home/xyzboom/Code/perses-semashrink/benchmark/<entry-id>/r.sh     /tmp/<entry>-upstream.sh
+cp benchmark/<entry-id>/small.c /tmp/<entry>-seed.c
+cp benchmark/<entry-id>/r.sh     /tmp/<entry>-upstream.sh
 
 mkdir -p /tmp/<entry>-check && cd /tmp/<entry>-check && cp /tmp/<entry>-seed.c small.c
 docker run --rm --network none --cpus 2 --memory 4g \

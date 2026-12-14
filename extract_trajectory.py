@@ -4,8 +4,8 @@
 Every oracle attempt of the run leaves behind
     <run>/oracle-attempts/attempt-*/provider-work/small.c      (the candidate)
     <run>/oracle-attempts/attempt-*/provider-response.json      (the verdict)
-The extracted set is the training/evaluation data for a veto predictor: each
-candidate program paired with the oracle's own verdict.
+The extracted set pairs each candidate program with the oracle's own
+verdict.
 
 Output layout:
     <out>/candidates/<sha256>.c     one file per distinct candidate
@@ -13,7 +13,7 @@ Output layout:
 
 Usage:
     python3 tools/extract_trajectory.py \
-        --run /home/xyzboom/Code/SemaShrink/reproductions/<run>/arm-t4-baseline \
+        --run <a recorded reduction run> \
         --out datasets/clang/clang-22382/trajectory
 """
 from __future__ import annotations

@@ -3,7 +3,7 @@
 # Parallel-scheduled oracle for gcc-61917.
 #
 # The checks are the upstream benchmark oracle of this bug
-# (/home/xyzboom/Code/perses-semashrink/benchmark/gcc-61917/r.sh); only the scheduling changes: the
+# (benchmark/gcc-61917/r.sh); only the scheduling changes: the
 # independent stages run concurrently.  Every stage runs in its
 # own temporary directory, because the upstream stages share the
 # names t, out0.txt, out1.txt and out2.txt.

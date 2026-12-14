@@ -1,8 +1,8 @@
 # Tools for the program-reduction dataset.
 
-These helpers operate on the dataset repository (`~/Code/program-reduction-dataset`
-by default, override with `DATASET_ROOT`); they are not part of the dataset
-itself and live here so the dataset repository stays data-only.
+These helpers operate on the dataset repository, which they reach through the
+`DATASET_ROOT` environment variable; they are not part of the dataset itself
+and live here so the dataset repository stays data-only.
 
 `docs/ORACLE-EXECUTION-MODELS.md` holds the measured numbers for the oracle
 execution models (per-stage timings, per-candidate cost of each model,
@@ -69,7 +69,7 @@ templates here, then regenerate.
 ## Environment
 
 ```bash
-export DATASET_ROOT=~/Code/program-reduction-dataset
+export DATASET_ROOT=/path/to/program-reduction-dataset
 export CAND_DIR=/tmp/traj/candidates        # candidate programs for the measurement scripts
 ```
 
@@ -77,6 +77,6 @@ export CAND_DIR=/tmp/traj/candidates        # candidate programs for the measure
 
 ```bash
 python3 extract_trajectory.py \
-    --run ~/Code/SemaShrink/reproductions/clang-22382-cdd-veto-20261212-233000/arm-t4-baseline \
+    --run /path/to/a/recorded-reduction-run \
     --out /tmp/traj
 ```

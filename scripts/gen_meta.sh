@@ -1,5 +1,13 @@
 #!/bin/bash
-set -e
+#
+# gen_meta.sh -- write the metadata skeleton of an entry.
+#
+# The dataset repository is reached through the DATASET_ROOT environment
+# variable; it holds a checkout of program-reduction-dataset.
+#
+set -euo pipefail
+
+DATASET_ROOT=${DATASET_ROOT:?set DATASET_ROOT to a checkout of program-reduction-dataset}
 
 ENTRIES=(
     "clang-18556:clang:18556:c:clang-3.4.2:program-reduction/clang-18556:latest"
@@ -9,6 +17,7 @@ ENTRIES=(
     "clang-21467:clang:21467:c:clang-3.4.2:program-reduction/clang-21467:latest"
     "clang-21582:clang:21582:c:clang-3.4.2:program-reduction/clang-21582:latest"
     "clang-22337:clang:22337:c:clang-3.6.0:program-reduction/clang-22337:latest"
+    "clang-22382:clang:22382:c:clang-3.6.0:program-reduction/clang-22382:latest"
     "clang-22704:clang:22704:c:clang-3.6.0:program-reduction/clang-22704:latest"
     "clang-23309:clang:23309:c:clang-3.6.0:program-reduction/clang-23309:latest"
     "clang-23353:clang:23353:c:clang-3.6.0:program-reduction/clang-23353:latest"
@@ -20,7 +29,6 @@ ENTRIES=(
     "clang-31259:clang:31259:c:clang-3.8.0:program-reduction/clang-31259:latest"
     "gcc-58731:gcc:58731:c:gcc-4.8.2:program-reduction/gcc-58731:latest"
     "gcc-59903:gcc:59903:c:gcc-4.8.2:program-reduction/gcc-59903:latest"
-    "gcc-59903-parallel:gcc:59903-parallel:c:gcc-4.8.2:program-reduction/gcc-59903-parallel:latest"
     "gcc-60116:gcc:60116:c:gcc-4.8.2:program-reduction/gcc-60116:latest"
     "gcc-60452:gcc:60452:c:gcc-5.1.0:program-reduction/gcc-60452:latest"
     "gcc-61047:gcc:61047:c:gcc-4.9.0:program-reduction/gcc-61047:latest"
@@ -29,15 +37,6 @@ ENTRIES=(
     "gcc-64990:gcc:64990:c:gcc-4.8.0:program-reduction/gcc-64990:latest"
     "gcc-65383:gcc:65383:c:gcc-4.8.0:program-reduction/gcc-65383:latest"
     "gcc-66186:gcc:66186:c:gcc-4.9.0:program-reduction/gcc-66186:latest"
-    "gcc-66375:gcc:66375:c:gcc-4.8.0:program-reduction/gcc-66375:latest"
-    "gcc-66412:gcc:66412:c:gcc-5.1.0:program-reduction/gcc-66412:latest"
-    "gcc-66691:gcc:66691:c:gcc-5.1.0:program-reduction/gcc-66691:latest"
-    "gcc-66375:gcc:66375:c:gcc-4.8.0:program-reduction/gcc-66375:latest"
-    "gcc-66412:gcc:66412:c:gcc-5.1.0:program-reduction/gcc-66412:latest"
-    "gcc-66691:gcc:66691:c:gcc-5.1.0:program-reduction/gcc-66691:latest"
-    "gcc-66375:gcc:66375:c:gcc-4.8.0:program-reduction/gcc-66375:latest"
-    "gcc-66412:gcc:66412:c:gcc-5.1.0:program-reduction/gcc-66412:latest"
-    "gcc-66691:gcc:66691:c:gcc-5.1.0:program-reduction/gcc-66691:latest"
     "gcc-66375:gcc:66375:c:gcc-4.8.0:program-reduction/gcc-66375:latest"
     "gcc-66412:gcc:66412:c:gcc-5.1.0:program-reduction/gcc-66412:latest"
     "gcc-66691:gcc:66691:c:gcc-5.1.0:program-reduction/gcc-66691:latest"
@@ -53,7 +52,7 @@ for entry in "${ENTRIES[@]}"; do
         prefix="gcc"
     fi
     
-    entry_dir="/home/xyzboom/Code/program-reduction-dataset/datasets/${prefix}/${entry_id}"
+    entry_dir="${DATASET_ROOT}/datasets/${prefix}/${entry_id}"
     mkdir -p "${entry_dir}/input"
     
     cat > "${entry_dir}/metadata.json" <<EOF
@@ -84,7 +83,6 @@ for entry in "${ENTRIES[@]}"; do
   "input": {
     "directory": "input",
     "files": ["input/small.c"],
-    "note": "the program(s) to be reduced; predict.sh judges a candidate against these"
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
@@ -102,7 +100,6 @@ for entry in "${ENTRIES[@]}"; do
       "125": "infrastructure failure: harness or container problem"
     }
   },
-  "files": {}
 }
 EOF
     echo "Created metadata for ${entry_id}"

@@ -185,12 +185,12 @@ clang-22382 的 canonical oracle 顺序执行 7 个阶段。容器内实测（`-
 
 ## 9. 复跑这些测量
 
-所有测量脚本都在独立的工具仓库 `~/Code/reduction-dataset-tools` 里
+所有测量脚本都在独立的工具仓库 `reduction-dataset-tools` 里
 （`DATASET_ROOT` 指向本数据集仓库，`CAND_DIR` 指向候选目录）：
 
 ```bash
-cd ~/Code/reduction-dataset-tools
-export DATASET_ROOT=~/Code/program-reduction-dataset
+cd reduction-dataset-tools
+export DATASET_ROOT=/path/to/program-reduction-dataset
 export CAND_DIR=/tmp/traj/candidates      # 先用 extract_trajectory.py 生成
 
 # oracle 内部各阶段耗时

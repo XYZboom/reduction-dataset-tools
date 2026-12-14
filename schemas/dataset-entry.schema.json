@@ -119,7 +119,7 @@
     },
     "trajectory": {
       "type": "object",
-      "description": "Labelled oracle calls of a real reduction run; training data for veto predictors. Regenerated on demand, so it is usually absent from the repository.",
+      "description": "Labelled oracle calls of a real reduction run. Regenerated on demand, so it is usually absent from the repository.",
       "additionalProperties": false,
       "properties": {
         "archive": {

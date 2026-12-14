@@ -65,7 +65,6 @@ program-reduction-dataset/
 │   ├── gcc/
 │       ├── gcc-58731/
 │       ├── gcc-59903/
-│       ├── gcc-59903-parallel/
 │       ├── gcc-60116/
 │       ├── gcc-60452/
 │       ├── gcc-61047/
@@ -173,7 +172,7 @@ program-reduction-dataset/
 | 35 条目组合层 | ~350 MB | 35 × ~10MB (predict.sh + input + metadata) |
 | **总计** | **~18 GB** | vs 单独构建 35×10GB=350GB，**节省 95%+** |
 
-## 条目列表 (35 个)
+## 条目列表 (34 个)
 
 ### Clang (17 个)
 - clang-18556, clang-18596, clang-19595, clang-20680
@@ -182,8 +181,8 @@ program-reduction-dataset/
 - clang-25900, clang-26350, clang-26760, clang-27137
 - clang-27747, clang-31259
 
-### GCC (18 个)
-- gcc-58731, gcc-59903, gcc-59903-parallel
+### GCC (17 个)
+- gcc-58731, gcc-59903
 - gcc-60116, gcc-60452, gcc-61047
 - gcc-61383, gcc-61917, gcc-64990
 - gcc-65383, gcc-66186, gcc-66375
@@ -207,9 +206,9 @@ program-reduction-dataset/
 
 4. **其他 clang** (clang-3.5.0, 3.7.0, 3.8.0, 31259)
 
-5. **GCC 系列** (18 个)
+5. **GCC 系列** (17 个)
    - gcc-4.8.0, 4.8.2, 4.9.0, 5.1.0, 7.1.0 编译器层
-   - 18 个 gcc bug 条目
+   - 17 个 gcc bug 条目
 
 ## 每个条目的标准文件
 

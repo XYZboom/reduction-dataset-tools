@@ -8,7 +8,7 @@ upstream files it was built from.
 Example:
     python3 tools/import_target.py \
         --compiler clang --bug 22382 \
-        --source-dir /home/xyzboom/Code/perses-semashrink/benchmark/clang-22382 \
+        --source-dir <the upstream benchmark directory of the bug> \
         --image semashrink/lpr-clang-22382:role-correct
 """
 from __future__ import annotations
