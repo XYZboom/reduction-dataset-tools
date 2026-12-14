@@ -4,6 +4,17 @@ These helpers operate on the dataset repository, which they reach through the
 `DATASET_ROOT` environment variable; they are not part of the dataset itself
 and live here so the dataset repository stays data-only.
 
+The dataset these tools operate on is
+[`program-reduction-dataset`](https://github.com/XYZboom/program-reduction-dataset),
+and the upstream oracle scripts they compare against are in
+[`perses`](https://github.com/XYZboom/perses).
+
+```bash
+git clone https://github.com/XYZboom/reduction-dataset-tools.git
+cd reduction-dataset-tools
+export DATASET_ROOT=/path/to/program-reduction-dataset
+```
+
 `docs/ORACLE-EXECUTION-MODELS.md` holds the measured numbers for the oracle
 execution models (per-stage timings, per-candidate cost of each model,
 concurrency throughput, the equivalence recipe, and the pitfalls that were
