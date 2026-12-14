@@ -29,6 +29,10 @@ hit). It describes how the **tools** behave, not what the dataset contains.
 | `check_entries.py` | Every entry must reproduce its own defect through its own `predict.sh` |
 | `check_equivalence.py` | The parallel oracle must decide exactly like the upstream oracle on the seed and on mutations of it |
 | `check_reproduction.py` | The upstream oracle on the seed, inside the oracle image |
+| `scripts/gen_rust_xml_oracles.py` | The parallel oracles of the Rust and XML families, from their upstream scripts |
+| `scripts/gen_rust_xml_entries.py` | The Rust and XML entries (seed, predict.sh, metadata, image recipe) |
+| `scripts/check-upstream.sh` | The upstream Rust and XML oracles on their seeds, inside the toolchain images |
+| `scripts/check-parallel.sh` | Several predict.sh processes of one entry judge at the same time |
 
 ## Directory layout
 
@@ -66,6 +70,24 @@ python3 validate_dataset.py                       # hashes and entry contract
 
 Never hand-edit an entry in the dataset repository: change the oracle or the
 templates here, then regenerate.
+
+### The Rust and XML families
+
+The Rust and XML oracles are generated from their upstream scripts, because
+all the entries of a family share one shape:
+
+```bash
+# the parallel oracles of both families
+python3 scripts/gen_rust_xml_oracles.py
+# the entries themselves
+python3 scripts/gen_rust_xml_entries.py --family rust
+python3 scripts/gen_rust_xml_entries.py --family xml
+```
+
+The families differ from the C ones in three places, and the tools follow
+each of them: the seed file has another name (`mutant.rs`, `input.xml`), the
+upstream directory is elsewhere (`benchmark/xml/<entry-id>` for the XML ones),
+and the XML oracles read `$XML_JAR_DIR` from the environment of the container.
 
 ## Environment
 
