@@ -70,8 +70,13 @@ templates here, then regenerate.
 
 ```bash
 export DATASET_ROOT=/path/to/program-reduction-dataset
+export UPSTREAM_BENCHMARK=/path/to/perses/benchmark   # upstream oracle scripts
 export CAND_DIR=/tmp/traj/candidates        # candidate programs for the measurement scripts
 ```
+
+`DATASET_ROOT` is the checkout of the dataset repository, `UPSTREAM_BENCHMARK`
+the `benchmark/` directory of the upstream Perses repository. The checks that
+compare an entry against its upstream oracle need the latter.
 
 `CAND_DIR` is produced by `extract_trajectory.py`:
 

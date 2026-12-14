@@ -10,9 +10,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-DATASET_ROOT = Path(os.environ.get(
-    "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
-))
+DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 
 
 def main() -> int:

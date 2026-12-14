@@ -26,12 +26,8 @@ import subprocess
 from pathlib import Path
 
 TOOLS_ROOT = Path(__file__).resolve().parent
-DATASET_ROOT = Path(os.environ.get(
-    "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
-))
-UPSTREAM = Path(os.environ.get(
-    "UPSTREAM_BENCHMARK", Path.home() / "Code" / "perses-semashrink" / "benchmark"
-))
+DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
+UPSTREAM = Path(os.environ["UPSTREAM_BENCHMARK"])
 TEMPLATE = TOOLS_ROOT / "templates" / "predict.sh.tmpl"
 ORACLE_DIR = TOOLS_ROOT / "oracles"
 

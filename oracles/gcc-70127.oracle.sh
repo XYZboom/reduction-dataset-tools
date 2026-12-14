@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Parallel-scheduled oracle for gcc-70127.
-# Upstream source: perses-semashrink/benchmark/gcc-70127/r.sh
+# Upstream source: benchmark/gcc-70127/r.sh
 # Every upstream check and rejection condition is kept verbatim;
 # only the scheduling of the independent compile stages changed.
 

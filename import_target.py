@@ -23,9 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-DATASET_ROOT = Path(os.environ.get(
-    "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
-))
+DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 # The entry schema is a build-time artefact: it lives with the tools, not in
 # the dataset repository (the dataset holds only what a user needs).
 SCHEMA = Path(__file__).resolve().parent / "schemas" / "dataset-entry.schema.json"

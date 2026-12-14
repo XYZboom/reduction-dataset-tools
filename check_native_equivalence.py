@@ -30,9 +30,7 @@ import time
 import uuid
 from pathlib import Path
 
-DATASET_ROOT = Path(os.environ.get(
-    "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
-))
+DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 
 
 def load_entry(entry_id: str) -> tuple[Path, dict]:

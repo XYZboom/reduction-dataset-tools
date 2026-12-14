@@ -3,7 +3,7 @@
 #
 # Usage: bash tools/measure_throughput.sh [num_candidates] [jobs list]
 set -uo pipefail
-DATASET_ROOT=${DATASET_ROOT:-$HOME/Code/program-reduction-dataset}
+DATASET_ROOT=${DATASET_ROOT:?set DATASET_ROOT to a checkout of program-reduction-dataset}
 NUM=${1:-200}
 JOBS_LIST=${2:-"1 4 8 16 24 32"}
 ENTRY=clang-22382

@@ -4,7 +4,7 @@
 # The probe reproduces the stage sequence of oracle/r.sh but never writes into
 # the dataset. It runs inside the pinned docker image.
 set -u
-DATASET_ROOT=${DATASET_ROOT:-$HOME/Code/program-reduction-dataset}
+DATASET_ROOT=${DATASET_ROOT:?set DATASET_ROOT to a checkout of program-reduction-dataset}
 ENTRY=${1:-clang-22382}
 IMAGE=$(sed -n 's/.*"image"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
     "$DATASET_ROOT/datasets/clang/$ENTRY/metadata.json" | head -1)

@@ -7,7 +7,7 @@
 # Model B keeps the image and the exact binaries; it only removes the repeated
 # container startup. Model C removes docker from the loop entirely.
 set -uo pipefail
-DATASET_ROOT=${DATASET_ROOT:-$HOME/Code/program-reduction-dataset}
+DATASET_ROOT=${DATASET_ROOT:?set DATASET_ROOT to a checkout of program-reduction-dataset}
 IMAGE=semashrink/lpr-clang-22382:role-correct
 N=${1:-20}
 ENTRY=clang-22382
@@ -56,7 +56,7 @@ end=$(date +%s%N)
 python3 -c "print(f'   per-candidate = {($end-$start)/1e9/$N*1000:.0f} ms')"
 
 echo "### C) native (toolchain extracted from the image, no docker)"
-TC=${TOOLCHAIN_DIR:-$HOME/toolchains/lpr-clang-22382}
+TC=${TOOLCHAIN_DIR:?set TOOLCHAIN_DIR to the toolchain exported by export_toolchain.sh}
 if [ -x "$TC/bin/clang-7.1.0" ]; then
   start=$(date +%s%N)
   for c in $CAND; do

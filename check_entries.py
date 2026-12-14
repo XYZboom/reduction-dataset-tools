@@ -21,9 +21,7 @@ import subprocess
 import time
 from pathlib import Path
 
-DATASET_ROOT = Path(os.environ.get(
-    "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
-))
+DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 
 
 def entry_dirs() -> list[Path]:

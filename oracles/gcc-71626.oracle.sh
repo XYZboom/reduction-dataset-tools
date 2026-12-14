@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Parallel-scheduled oracle for gcc-71626.
-# Upstream source: perses-semashrink/benchmark/gcc-71626/r.sh
+# Upstream source: benchmark/gcc-71626/r.sh
 # This bug has no reference build and no sanity stage: the GOODCC and
 # BADCC compile stages are independent, so they run concurrently.
 # Every upstream check and rejection condition is kept verbatim

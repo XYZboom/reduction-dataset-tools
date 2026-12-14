@@ -7,7 +7,7 @@
 # Only the verdict fields are compared: elapsed time and work dir differ by
 # construction.
 set -uo pipefail
-DATASET_ROOT=${DATASET_ROOT:-$HOME/Code/program-reduction-dataset}
+DATASET_ROOT=${DATASET_ROOT:?set DATASET_ROOT to a checkout of program-reduction-dataset}
 ENTRY=clang-22382
 NUM=${1:-300}
 JOBS_LIST=${2:-"8 16 24"}

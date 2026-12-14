@@ -12,9 +12,7 @@ import os
 import sys
 from pathlib import Path
 
-DATASET_ROOT = Path(os.environ.get(
-    "DATASET_ROOT", Path.home() / "Code" / "program-reduction-dataset"
-))
+DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 REQUIRED_FILES = ["input/small.c", "predict.sh", "metadata.json"]
 
 

@@ -5,7 +5,7 @@
 #
 # Both execution models are swept so the winner is measured, not assumed.
 set -uo pipefail
-DATASET_ROOT=${DATASET_ROOT:-$HOME/Code/program-reduction-dataset}
+DATASET_ROOT=${DATASET_ROOT:?set DATASET_ROOT to a checkout of program-reduction-dataset}
 ENTRY=clang-22382
 NUM=${1:-400}
 MODES=${2:-"docker-run pool"}
