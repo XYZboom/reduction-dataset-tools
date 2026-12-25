@@ -17,7 +17,7 @@
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
       "signature": [
-        "type parameter T0 of 'I1' has inconsistent values: I0, A2"
+        "type parameter .* has inconsistent values"
       ]
     },
     {
@@ -32,7 +32,7 @@
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
       "signature": [
-        "class 'A2' is not abstract and does not implement abstract base class member public abstract fun func(arg0: A0<Any>, arg1: A1): Any defined in A1"
+        "is not abstract and does not implement abstract base class member"
       ]
     },
     {
@@ -47,7 +47,7 @@
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
       "signature": [
-        "class 'A3' must override public open fun func(arg0: A0<Any>): Unit defined in A2 because it inherits many implementations of it"
+        "must override .* because it inherits many implementations of it"
       ]
     },
     {
@@ -62,7 +62,7 @@
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
       "signature": [
-        "class 'A2' must override public final fun func(): Unit defined in A1 because it inherits many implementations of it"
+        "must override .* because it inherits many implementations of it"
       ]
     },
     {
@@ -77,8 +77,7 @@
       "runner": "kotlin",
       "target": "K2Jdk17Compiler",
       "signature": [
-        "inherited platform declarations clash",
-        "same JVM signature (func(LI0;Ljava/lang/Object;)Ljava/lang/Object;)"
+        "inherited platform declarations clash"
       ]
     },
     {
@@ -93,7 +92,7 @@
       "runner": "kotlin",
       "target": "K2Jdk17Compiler",
       "signature": [
-        "class 'A5' is not abstract and does not implement abstract member:"
+        "is not abstract and does not implement abstract member:"
       ]
     },
     {
@@ -108,7 +107,7 @@
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
       "signature": [
-        "class 'F7FhyV49' is not abstract and does not implement abstract base class member public abstract fun <T3 : Any, T4 : FhklLYJ!, T5 : FhklLYJ> zbNmG(aEVg: FhklLYJ!): FhklLYJ? defined in ZaIGZQeA"
+        "is not abstract and does not implement abstract base class member"
       ]
     },
     {
@@ -123,7 +122,7 @@
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
       "signature": [
-        "class 'WON9n1' is not abstract and does not implement abstract base class member public abstract fun tPRgvW(xuv: D6Pb?, z8XRyzQ: UIqj3y8?, aTQFW6: T6 & Any): Any defined in YEMgtn"
+        "is not abstract and does not implement abstract base class member"
       ]
     },
     {
@@ -138,7 +137,7 @@
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
       "signature": [
-        "class 'GUX9' is not abstract and does not implement abstract base class member public abstract fun mS1wHHDC(bYvSYA: GFfuxGI, uLMcI: Cu7GAF0<Any, Any>, iGpI3C: Any): Unit defined in E5PJ"
+        "is not abstract and does not implement abstract base class member"
       ]
     },
     {
@@ -152,8 +151,7 @@
       "runner": "groovy",
       "target": "groovy-4.0.24",
       "signature": [
-        "The return type of java.lang.Object cbnQTZ",
-        "is incompatible with java.lang.Void"
+        "The return type of .* is incompatible with"
       ]
     },
     {
@@ -167,7 +165,7 @@
       "runner": "scala",
       "target": "scala2-2.13.15",
       "signature": [
-        "method owxI overrides nothing"
+        "overrides nothing"
       ]
     },
     {
@@ -181,7 +179,6 @@
       "runner": "kotlin",
       "target": "K2Jdk17Compiler(Java)",
       "signature": [
-        "RkHi",
         "is not within bounds of type-variable"
       ]
     }
