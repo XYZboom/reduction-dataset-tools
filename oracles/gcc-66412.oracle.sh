@@ -2,8 +2,8 @@
 
 # Parallel-scheduled oracle for gcc-66412.
 # Upstream source: benchmark/gcc-66412/r.sh
-# Every upstream check and rejection condition is kept verbatim;
-# only the scheduling of the independent compile stages changed.
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks.
 
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 ulimit -t 20
@@ -175,6 +175,7 @@ check_badcc1() {
           && ! grep 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt; then
           exit 1
         fi
+        grep -qF 'in simplify_subreg, at simplify-rtx.c:5748' out2.txt || exit 1
 }
 
 # --- orchestration ---

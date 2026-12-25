@@ -2,8 +2,8 @@
 
 # Parallel-scheduled oracle for gcc-66691.
 # Upstream source: benchmark/gcc-66691/r.sh
-# Every upstream check and rejection condition is kept verbatim;
-# only the scheduling of the independent compile stages changed.
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks.
 
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 ulimit -t 40
@@ -171,7 +171,7 @@ check_badcc1() {
       # compile
       (timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE > out2.txt 2>&1) >&/dev/null
     
-      if ! grep 'internal compiler error: in simplify_subreg, at simplify-rtx.c' out2.txt; then
+      if ! grep -F 'internal compiler error: in simplify_subreg, at simplify-rtx.c:5742' out2.txt; then
         exit 1
       fi
 }

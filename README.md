@@ -60,10 +60,12 @@ docs/                            design notes and measured numbers
 
 ## Producing an entry
 
-The oracle of an entry is the **upstream Perses oracle of that bug with its
-independent compile stages scheduled concurrently**. The model implementation
-is the upstream `benchmark/gcc-59903-parallel/r.sh`; the rules are in
-`templates/oracle-parallel.skel.md`.
+The oracle of an entry is **derived from the upstream Perses oracle of that bug
+with its independent compile stages scheduled concurrently**. Entries with an
+observable compiler diagnostic additionally enforce a **bug-specific diagnostic
+signature** (`oracles/signatures.json`); the upstream script remains the base.
+The model implementation is the upstream `benchmark/gcc-59903-parallel/r.sh`;
+the rules are in `templates/oracle-parallel.skel.md`.
 
 ```bash
 # 1. write the parallel oracle of the entry
@@ -74,7 +76,7 @@ python3 generate_entries.py \
 # 3. refresh the hashes
 python3 update_entry.py --entry <entry-id>
 # 4. the three gates
-python3 check_equivalence.py --entry <entry-id>   # parallel == upstream verdict
+python3 check_equivalence.py --entry <entry-id>   # seed/mutation regression vs upstream
 python3 check_entries.py --entry <entry-id>        # the entry reproduces its defect
 python3 validate_dataset.py                       # hashes and entry contract
 ```
@@ -109,8 +111,9 @@ export CAND_DIR=/tmp/traj/candidates        # candidate programs for the measure
 ```
 
 `DATASET_ROOT` is the checkout of the dataset repository, `UPSTREAM_BENCHMARK`
-the `benchmark/` directory of the upstream Perses repository. The checks that
-compare an entry against its upstream oracle need the latter.
+the `benchmark/` directory of the upstream Perses repository. The seed/mutation
+regression check compares an entry against its upstream oracle and needs the
+latter.
 
 `CAND_DIR` is produced by `extract_trajectory.py`:
 

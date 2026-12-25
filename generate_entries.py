@@ -30,6 +30,7 @@ DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 UPSTREAM = Path(os.environ["UPSTREAM_BENCHMARK"])
 TEMPLATE = TOOLS_ROOT / "templates" / "predict.sh.tmpl"
 ORACLE_DIR = TOOLS_ROOT / "oracles"
+SIGNATURES = ORACLE_DIR / "signatures.json"
 
 DOCKERFILE = """\
 # Oracle image for {entry_id}
@@ -129,6 +130,7 @@ def main() -> int:
         key, _, value = item.partition("=")
         family_images[key.strip()] = value.strip()
 
+    signatures = json.loads(SIGNATURES.read_text(encoding="utf-8")) if SIGNATURES.is_file() else {}
     entries = entry_dirs()
     if args.entry:
         wanted = set(args.entry)
@@ -150,10 +152,18 @@ def main() -> int:
         # script (tools/oracles/<entry>.oracle.sh).  Until that file exists the
         # upstream script is used verbatim, and the entry is marked as such.
         parallel_path = ORACLE_DIR / f"{entry_id}.oracle.sh"
+        signature = signatures.get(entry_id)
         if parallel_path.is_file():
             oracle = parallel_path.read_text(encoding="utf-8")
-            scheduling = "parallel"
-            oracle_source = f"parallel-scheduled rewrite of benchmark/{entry_id}/r.sh (producer-side)"
+            if signature:
+                scheduling = "parallel+signature"
+                oracle_source = (
+                    f"parallel-scheduled rewrite of benchmark/{entry_id}/r.sh with a "
+                    "bug-specific diagnostic signature (producer-side)"
+                )
+            else:
+                scheduling = "parallel"
+                oracle_source = f"parallel-scheduled rewrite of benchmark/{entry_id}/r.sh (producer-side)"
         else:
             oracle = upstream_oracle
             scheduling = "serial-upstream"
@@ -180,7 +190,7 @@ def main() -> int:
         metadata["entry_id"] = entry_id
         metadata["image"] = image
         image_id = docker_image_id(image)
-        if image_id:
+        if image_id and not metadata.get("image_id"):
             metadata["image_id"] = image_id
         metadata["oracle"] = {
             "canonical": "predict.sh",
@@ -189,9 +199,10 @@ def main() -> int:
             "source": oracle_source,
             "upstream_path": f"benchmark/{entry_id}/r.sh",
             "upstream_sha256": sha256_file(oracle_path),
-            "upstream_note": "the upstream oracle script of this bug, with its independent "
-                             "compile stages scheduled concurrently; the checks and their "
-                             "meaning are unchanged",
+            "upstream_note": "the upstream oracle script of this bug is the base; its independent "
+                             "compile stages are scheduled concurrently"
+                             + (", and a bug-specific diagnostic signature is additionally required"
+                                if signature else ""),
             "exit_codes": {
                 "0": "interesting: candidate still reproduces the defect",
                 "1": "rejected: candidate does not reproduce the defect",
@@ -199,6 +210,9 @@ def main() -> int:
             },
             "variants": [],
         }
+        if signature:
+            metadata["oracle"]["defect_signature"] = signature["defect_signature"]
+            metadata["oracle"]["signature_tier"] = signature["signature_tier"]
         metadata["input"] = {
             "directory": "input",
             "files": ["input/small.c"],

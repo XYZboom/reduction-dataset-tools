@@ -4,8 +4,9 @@
 # Upstream source: benchmark/gcc-71626/r.sh
 # This bug has no reference build and no sanity stage: the GOODCC and
 # BADCC compile stages are independent, so they run concurrently.
-# Every upstream check and rejection condition is kept verbatim
-# (including the WHICH / GOODCOMP switches).
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks
+# (the WHICH / GOODCOMP switches are kept).
 
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 ulimit -t 60
@@ -102,7 +103,7 @@ check_bad_cc() {
           exit 1
         fi
       else # gcc
-        if ! grep 'internal compiler error: in output_constant_pool_2' out2.txt; then
+        if ! grep -F 'internal compiler error: in output_constant_pool_2, at varasm.c:3816' out2.txt; then
           exit 1
         fi
       fi

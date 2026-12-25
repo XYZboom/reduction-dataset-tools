@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Equivalence check: the parallel oracle must decide exactly like the upstream one.
+"""Seed/mutation regression check against upstream.
 
 For every entry and for a set of candidate programs (the seed plus a few
 deterministic mutations) the upstream oracle script and the entry's parallel
-oracle are run in the oracle image.  Their verdicts must agree on every
-candidate; a single disagreement fails the entry.
+oracle are run in the oracle image.  This is a regression check on the seed and
+its mutations, not a claim of global equivalence: entries with a diagnostic
+signature intentionally reject candidates that the generic upstream oracle
+would accept.
 
 Upstream semantics: exit 0 = interesting, exit 1 = rejected.
 

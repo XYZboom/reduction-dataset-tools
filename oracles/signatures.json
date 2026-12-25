@@ -1,0 +1,50 @@
+{
+  "clang-22337": {
+    "defect_signature": ["cast<Ty>() argument of incompatible type!"],
+    "signature_tier": "strong"
+  },
+  "clang-22382": {
+    "defect_signature": ["replaceAllUsesWith(expr(this)) is NOT valid!"],
+    "signature_tier": "strong"
+  },
+  "clang-22704": {
+    "defect_signature": ["isa<> used on a null pointer"],
+    "signature_tier": "strong"
+  },
+  "clang-23353": {
+    "defect_signature": ["Last node in topologic sort has users!"],
+    "signature_tier": "strong"
+  },
+  "clang-26760": {
+    "defect_signature": ["Invalid shift amount"],
+    "signature_tier": "strong"
+  },
+  "clang-27747": {
+    "defect_signature": ["DELETED_NODE in CSEMap!"],
+    "signature_tier": "strong"
+  },
+  "gcc-59903": {
+    "defect_signature": ["internal compiler error: Segmentation fault"],
+    "signature_tier": "weak"
+  },
+  "gcc-60452": {
+    "defect_signature": ["in simplify_subreg, at simplify-rtx.c:5748"],
+    "signature_tier": "strong"
+  },
+  "gcc-61917": {
+    "defect_signature": ["in vectorizable_reduction, at tree-vect-loop.c:4907"],
+    "signature_tier": "strong"
+  },
+  "gcc-66412": {
+    "defect_signature": ["in simplify_subreg, at simplify-rtx.c:5748"],
+    "signature_tier": "strong"
+  },
+  "gcc-66691": {
+    "defect_signature": ["in simplify_subreg, at simplify-rtx.c:5742"],
+    "signature_tier": "strong"
+  },
+  "gcc-71626": {
+    "defect_signature": ["internal compiler error: in output_constant_pool_2, at varasm.c:3816"],
+    "signature_tier": "strong"
+  }
+}

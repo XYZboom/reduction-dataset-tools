@@ -2,11 +2,11 @@
 
 # Parallel-scheduled oracle for gcc-61917.
 #
-# The checks are the upstream benchmark oracle of this bug
-# (benchmark/gcc-61917/r.sh); only the scheduling changes: the
-# independent stages run concurrently.  Every stage runs in its
-# own temporary directory, because the upstream stages share the
-# names t, out0.txt, out1.txt and out2.txt.
+# Derived from the upstream Perses oracle benchmark/gcc-61917/r.sh; the independent
+# stages run concurrently and a bug-specific diagnostic signature is enforced
+# in addition to the upstream generic checks.  Every stage runs in its own
+# temporary directory, because the upstream stages share the names t, out0.txt,
+# out1.txt and out2.txt.
 #
 # exit 0 -- the candidate still reproduces the defect
 # exit 1 -- the candidate does not reproduce the defect
@@ -162,6 +162,7 @@ check_bad_cc1() {
     if ! grep 'internal compiler error' out2.txt > /dev/null; then
         return 1
     fi
+    grep -qF 'in vectorizable_reduction, at tree-vect-loop.c:4907' out2.txt || return 1
 }
 
 

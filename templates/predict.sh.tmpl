@@ -26,10 +26,10 @@
 #     PREDICT_WORKDIR     scratch root (default: a fresh temporary directory)
 #     PREDICT_OUTPUT      also write the JSONL results to this file
 #
-# The oracle is the parallel-scheduled oracle of this bug
-# (same checks as {{ORACLE_UPSTREAM_PATH}}; embedded oracle sha256 {{ORACLE_SHA256}}),
-# written to r.sh inside the container.  Its exit-code meaning is
-# unchanged: 0 = interesting, 1 = rejected.
+# The oracle is derived from {{ORACLE_UPSTREAM_PATH}} with its independent
+# compile stages scheduled concurrently (embedded oracle sha256 {{ORACLE_SHA256}}),
+# and written to r.sh inside the container.  Its exit-code meaning is
+# 0 = interesting, 1 = rejected.
 #
 # Concurrency
 # -----------

@@ -3,11 +3,11 @@
 # ---------------------------------------------------------------------------
 # Parallel-scheduled oracle for clang-22337.
 #
-# This is the upstream Perses oracle benchmark/clang-22337/r.sh with the same
-# checks and the same verdicts, but with the independent compile stages
-# scheduled concurrently.  Each concurrent job runs in its own temporary
-# directory (the upstream stages share the names t, out0.txt, out1.txt,
-# out2.txt).
+# This is derived from the upstream Perses oracle benchmark/clang-22337/r.sh.
+# The independent compile stages are scheduled concurrently, and a bug-specific
+# diagnostic signature is enforced in addition to the upstream generic checks.
+# Each concurrent job runs in its own temporary directory (the upstream stages
+# share the names t, out0.txt, out1.txt, out2.txt).
 # ---------------------------------------------------------------------------
 
 
@@ -181,7 +181,8 @@ check_bad_cc1() {
     rm -f ./t ./out2.txt
     (timeout -s 9 $TIMEOUTCCBAD $cc $CFLAG $CFILE > out2.txt 2>&1) >&/dev/null
     if ! grep 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt \
-        || ! grep 'Rotate Loops' out2.txt; then
+        || ! grep 'Rotate Loops' out2.txt \
+        || ! grep -qF 'cast<Ty>() argument of incompatible type!' out2.txt; then
         return 1
     fi
     return 0

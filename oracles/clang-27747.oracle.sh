@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# Derived from the upstream Perses oracle benchmark/clang-27747/r.sh; independent compile
+# stages are scheduled concurrently, and a bug-specific diagnostic signature is
+# enforced in addition to the upstream generic checks.
+
 # --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
 
 # Longest per-process wall cap in this script is 20s (enforced by `timeout`);
@@ -153,9 +157,10 @@ check_bad_cc_ice() {
     local mode="$2"
 
     (timeout -s 9 $TIMEOUTCC $cc $CFLAG $mode $CFILE > out2.txt 2>&1) >&/dev/null
-    grep -q 'internal compiler error' out2.txt \
+    { grep -q 'internal compiler error' out2.txt \
       || grep -q 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt \
-      || grep -q 'X86 DAG->DAG Instruction Selection' out2.txt
+      || grep -q 'X86 DAG->DAG Instruction Selection' out2.txt; } || return 1
+    grep -qF 'DELETED_NODE in CSEMap!' out2.txt
 }
 
 # bad compiler: the upstream script expects a specific execution exit code

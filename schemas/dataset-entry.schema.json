@@ -98,6 +98,21 @@
       "description": "Oracle contract of this entry.",
       "additionalProperties": false,
       "properties": {
+        "defect_signature": {
+          "type": "array",
+          "description": "Literal compiler-diagnostic substrings required by the oracle in addition to the generic property check.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "signature_tier": {
+          "type": "string",
+          "description": "Strength of the diagnostic signature: strong = exact assertion/ICE site; weak = generic compiler message.",
+          "enum": [
+            "strong",
+            "weak"
+          ]
+        },
         "canonical": {
           "type": "string",
           "description": "Path of the canonical oracle script, relative to the entry directory."
