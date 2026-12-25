@@ -9,7 +9,7 @@
       "notes": "GCC PR 60452 (rtl-optimization): wrong code at -O1 with large offsets in the frame; C test case from the bug report"
     },
     "input_note": "the C test case from the GCC PR 60452 bug report",
-    "oracle_source": "derived from the GCC PR 60452 bug report (runtime SIGSEGV at -O1, fixed in GCC 4.9); parallel-scheduled single-seed oracle, corresponding to the variant half of benchmark_ppr/benchmark_ppr/gcc-60452/r.sh (producer-side)",
+    "oracle_source": "derived from the GCC PR 60452 bug report (runtime SIGSEGV at -O1, fixed in GCC 4.9); parallel-scheduled single-seed oracle, corresponding to the variant half of benchmark_ppr/benchmark_ppr/gcc-60452/r.sh (producer-side); tightened with a gcc-4.8.2 -m32 -O2 control check and a gcc-4.8.2 -m64 -O1 bad-config check (GCC PR 60452: both 32- and 64-bit modes at -O1, -O2 clean)",
     "upstream_note": "seed from the GCC PR 60452 bug report; oracle derived from the bug report and the variant half of the PPR pair oracle",
     "skip_equivalence": true,
     "skip_equivalence_reason": "the upstream benchmark/gcc-60452 entry is a byte-for-byte copy of gcc-66412; the new seed/oracle follow the actual GCC PR 60452 report and the PPR variant oracle"

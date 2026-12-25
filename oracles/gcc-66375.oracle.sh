@@ -224,6 +224,13 @@ launch good_cc_gcc-7.1.0 check_good_cc "$REF_FILE" "gcc-7.1.0"
 pids+=($LAST_PID)
 launch badcc3_gcc-4.8.0--O3_-m64 check_badcc3 "$REF_FILE" "gcc-4.8.0 -O3" "-m64"
 pids+=($LAST_PID)
+# Bug-specific tightening (GCC PR 66375: wrong code at -O2/-O3 in both 32- and
+# 64-bit modes; known to fail on 5.1.0): the defect must also appear at
+# gcc-4.8.0 -m32 -O3 and at gcc-5.1.0 -m32 -O3.
+launch badcc3_gcc-4.8.0--O3_-m32 check_badcc3 "$REF_FILE" "gcc-4.8.0 -O3" "-m32"
+pids+=($LAST_PID)
+launch badcc3_gcc-5.1.0--O3_-m32 check_badcc3 "$REF_FILE" "gcc-5.1.0 -O3" "-m32"
+pids+=($LAST_PID)
 wait_all "${pids[@]}"
 
 exit 0

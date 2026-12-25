@@ -64,5 +64,11 @@
       "internal compiler error: in output_constant_pool_2, at varasm.c:3816"
     ],
     "signature_tier": "strong"
+  },
+  "clang-21467": {
+    "defect_signature": [
+      "Executing Pass 'Combine redundant instructions'"
+    ],
+    "signature_tier": "weak"
   }
 }
