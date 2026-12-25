@@ -3,7 +3,7 @@
   "clf_commit": "3fba177957c2352ef43027ba1642dc8a031567da",
   "clf_repo": "https://github.com/XYZboom/CrossLangFuzzer",
   "data_repo": "https://github.com/XYZboom/DRReduceData",
-  "data_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+  "data_head": "e8b42294883c396e5c8032db3df1d3ac0a540c5b",
   "organization": "one bug entry = one shared property checker + one shared base image + N reduced programs",
   "entries": [
     {
@@ -130,10 +130,10 @@
           "kotlin_language_version": "1.9",
           "signature_any": [
             [
-              "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\([^&)]*\\)"
+              "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\([^&)]*[<?!][^&)]*\\)"
             ],
             [
-              "is not abstract and does not implement abstract member public abstract fun [A-Za-z0-9_]+\\([^&)]*\\)"
+              "is not abstract and does not implement abstract member public abstract fun [A-Za-z0-9_]+\\([^&)]*[<?!][^&)]*\\)"
             ]
           ]
         },
@@ -1320,6 +1320,68 @@
       ]
     },
     {
+      "entry_id": "kotlin-79508",
+      "compiler": "kotlin",
+      "bug_id": "79508",
+      "upstream_id": "KT-79508",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "is not abstract and does not implement abstract base class member public abstract fun <.*> [A-Za-z0-9_]+\\([^?)]*\\): [A-Za-z0-9_]+.* defined in"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-79508/auto-gen/00000198b12ac2ef.json"
+        }
+      ]
+    },
+    {
+      "entry_id": "kotlin-80382",
+      "compiler": "kotlin",
+      "bug_id": "80382",
+      "upstream_id": "KT-80382",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\(.* & .*\\): Any defined in"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-80382/auto-gen/00000198dcc06814.json"
+        }
+      ]
+    },
+    {
       "entry_id": "kotlin-80387",
       "compiler": "kotlin",
       "bug_id": "80387",
@@ -1412,6 +1474,74 @@
         {
           "source_path": "CLF-IR/KT-80387/auto-gen/00000198eb0d81bb.json",
           "clf_ir_class": "C05"
+        }
+      ]
+    },
+    {
+      "entry_id": "kotlin-82513",
+      "compiler": "kotlin",
+      "bug_id": "82513",
+      "upstream_id": "KT-82513",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "runner": "kotlin",
+      "target": "K1Jdk17Compiler",
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "'[A-Za-z0-9_]+' overrides nothing"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-82513/main.json"
+        },
+        {
+          "source_path": "CLF-IR/KT-82513/main-min.json"
+        }
+      ]
+    },
+    {
+      "entry_id": "kotlin-82515",
+      "compiler": "kotlin",
+      "bug_id": "82515",
+      "upstream_id": "KT-82515",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "runner": "kotlin",
+      "target": "K1Jdk17Compiler",
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "type argument is not within its bounds"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-82515/main.json"
+        },
+        {
+          "source_path": "CLF-IR/KT-82515/main-min.json"
         }
       ]
     },

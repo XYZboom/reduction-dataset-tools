@@ -158,7 +158,9 @@ def main() -> int:
 
         oracle = parallel_path.read_text(encoding="utf-8")
         seed_sha = sha256_file(seed_path)
-        image = f"program-reduction/{entry_id}:latest"
+        default_toolchain = RUST_DEFAULT_TOOLCHAIN.get(entry_id) if args.family == "rust" else None
+        per_entry_image = default_toolchain is not None
+        image = f"program-reduction/{entry_id}:latest" if per_entry_image else family_image
 
         entry_dir = DATASET_ROOT / "datasets" / args.family / entry_id
         (entry_dir / "input").mkdir(parents=True, exist_ok=True)
@@ -168,31 +170,18 @@ def main() -> int:
         script.write_text(render(entry_id, oracle, image, seed_name), encoding="utf-8")
         script.chmod(0o755)
 
-        for template_name, target_name in (
-            ("docker-up.sh.tmpl", "docker-up.sh"),
-            ("docker-down.sh.tmpl", "docker-down.sh"),
-        ):
-            target = entry_dir / target_name
-            target.write_text((TOOLS_ROOT / "templates" / template_name).read_text(encoding="utf-8"),
-                              encoding="utf-8")
-            target.chmod(0o755)
-
-        # The image recipe.  A Rust entry whose oracle calls the bare `rustc`
-        # needs that nightly first in the PATH; the family image carries every
-        # nightly, so the entry image only names the one.
-        extra = ""
-        if args.family == "rust":
-            default = RUST_DEFAULT_TOOLCHAIN.get(entry_id)
-            if default:
-                extra = (f'\n# The nightly the oracle of this bug calls as the bare `rustc`.\n'
-                         f'ENV PATH="/opt/rust/{default}/bin:${{PATH}}"\n')
-        toolchain = "the Rust toolchains" if args.family == "rust" else "the Java runtime and the XML jars"
-        (DATASET_ROOT / "docker").mkdir(exist_ok=True)
-        (DATASET_ROOT / "docker" / f"Dockerfile.{entry_id}").write_text(
-            DOCKERFILE.format(entry_id=entry_id, image=image,
-                               base_image=family_image, toolchain=toolchain,
-                               extra=extra),
-            encoding="utf-8")
+        # Only a Rust entry whose oracle calls the bare `rustc` needs a per-entry
+        # image setting PATH; everything else uses the shared family image.
+        if per_entry_image:
+            extra = (f'\n# The nightly the oracle of this bug calls as the bare `rustc`.\n'
+                     f'ENV PATH="/opt/rust/{default_toolchain}/bin:${{PATH}}"\n')
+            toolchain = "the Rust toolchains"
+            (DATASET_ROOT / "docker").mkdir(exist_ok=True)
+            (DATASET_ROOT / "docker" / f"Dockerfile.{entry_id}").write_text(
+                DOCKERFILE.format(entry_id=entry_id, image=image,
+                                  base_image=family_image, toolchain=toolchain,
+                                  extra=extra),
+                encoding="utf-8")
 
         meta_path = entry_dir / "metadata.json"
         metadata = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
@@ -209,7 +198,7 @@ def main() -> int:
             "canonical": "predict.sh",
             "canonical_sha256": sha256_file(script),
             "scheduling": "parallel",
-            "source": f"tools/oracles/{entry_id}.oracle.sh",
+            "source": f"parallel-scheduled rewrite of benchmark/{spec['upstream']}/{entry_id}/r.sh (producer-side)",
             "upstream_path": f"benchmark/{spec['upstream']}/{entry_id}/r.sh",
             "upstream_sha256": sha256_file(oracle_path),
             "upstream_note": "the upstream oracle script of this bug, with its independent "
@@ -233,21 +222,25 @@ def main() -> int:
             "path": f"benchmark/{spec['upstream']}/{entry_id}",
             "notes": "seed program and oracle imported from the upstream perses benchmark",
         }
+        if per_entry_image:
+            base_image = "program-reduction/toolchain-rust:latest"
+        elif args.family == "rust":
+            base_image = "program-reduction/rust-base:22.04"
+        else:
+            base_image = "program-reduction/xml-jars:latest"
         metadata["image_build"] = {
-            "dockerfile": f"docker/Dockerfile.{entry_id}",
-            "base_image": family_image,
-            "build_script": "docker/build-rust-xml.sh",
-            "note": "the toolchain image already ships every toolchain this entry's oracle calls",
+            "dockerfile": (f"docker/Dockerfile.{entry_id}" if per_entry_image
+                           else f"docker/Dockerfile.toolchain-{args.family}"),
+            "base_image": base_image,
+            "build_script": "docker/build-rust-xml-entries.sh" if per_entry_image else "docker/build-all.sh",
+            "note": ("per-entry image setting ENV PATH for the bare `rustc`" if per_entry_image
+                     else "shared toolchain image; entries with the same environment use it directly"),
         }
         metadata["scripts"] = {
             "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-            "docker-up.sh": "pre-start the containers predict.sh reuses",
-            "docker-down.sh": "stop those containers again",
         }
         metadata["files"] = {
             "predict.sh": sha256_file(script),
-            "docker-up.sh": sha256_file(entry_dir / "docker-up.sh"),
-            "docker-down.sh": sha256_file(entry_dir / "docker-down.sh"),
             f"input/{seed_name}": seed_sha,
         }
         meta_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")

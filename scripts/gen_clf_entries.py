@@ -145,7 +145,6 @@ def main() -> int:
                 "file": rel,
                 "source_path": p["source_path"],
                 "clf_ir_class": p.get("clf_ir_class"),
-                "sha256": h,
             })
 
         checker = entry["checker"]
@@ -153,16 +152,6 @@ def main() -> int:
         script = entry_dir / "predict.sh"
         script.write_text(render_predict(entry, oracle_body), encoding="utf-8")
         script.chmod(0o755)
-
-        for template_name, target_name in (("docker-up.sh.tmpl", "docker-up.sh"),
-                                           ("docker-down.sh.tmpl", "docker-down.sh")):
-            target = entry_dir / target_name
-            target.write_text((TOOLS_ROOT / "templates" / template_name).read_text(encoding="utf-8"),
-                              encoding="utf-8")
-            target.chmod(0o755)
-
-        dockerfile = DATASET_ROOT / "docker" / f"Dockerfile.{entry_id}"
-        dockerfile.write_text(render_dockerfile(entry), encoding="utf-8")
 
         primary = checker.get("primary", {})
         other = checker.get("other", {})
@@ -176,10 +165,10 @@ def main() -> int:
             "image": BASE_IMAGE,
             "image_id": base_image_id,
             "image_build": {
-                "dockerfile": f"docker/Dockerfile.{entry_id}",
-                "base_image": BASE_IMAGE,
+                "dockerfile": "docker/Dockerfile.toolchain-clf",
+                "base_image": "ubuntu:22.04",
                 "build_script": "docker/build-all.sh",
-                "note": "one shared base environment image for all reduced programs of this bug",
+                "note": "shared CLF toolchain image; entries with the same environment use it directly",
             },
             "source": {
                 "repo": data_repo,
@@ -192,14 +181,11 @@ def main() -> int:
             "input": {
                 "directory": "input",
                 "files": [p["file"] for p in prog_meta],
-                "sha256": {p["file"]: p["sha256"] for p in prog_meta},
                 "programs": prog_meta,
                 "note": "all reduced programs of this bug share the property checker and the base image",
             },
             "scripts": {
                 "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-                "docker-up.sh": "pre-start the containers predict.sh reuses",
-                "docker-down.sh": "stop those containers again",
             },
             "oracle": {
                 "canonical": "predict.sh",
@@ -226,8 +212,6 @@ def main() -> int:
             },
             "files": {
                 "predict.sh": sha256_file(script),
-                "docker-up.sh": sha256_file(entry_dir / "docker-up.sh"),
-                "docker-down.sh": sha256_file(entry_dir / "docker-down.sh"),
                 **file_hashes,
             },
         }

@@ -153,7 +153,7 @@ def main() -> int:
         if parallel_path.is_file():
             oracle = parallel_path.read_text(encoding="utf-8")
             scheduling = "parallel"
-            oracle_source = f"tools/oracles/{entry_id}.oracle.sh"
+            oracle_source = f"parallel-scheduled rewrite of benchmark/{entry_id}/r.sh (producer-side)"
         else:
             oracle = upstream_oracle
             scheduling = "serial-upstream"
@@ -161,7 +161,9 @@ def main() -> int:
             print(f"[warn] {entry_id}: no parallel oracle yet, using the upstream script")
 
         seed_sha = sha256_file(seed_path)
-        image = f"program-reduction/{entry_id}:latest"
+        family = args.compiler or entry_dir.parent.name
+        family_image = family_images.get(family, args.base_image)
+        image = family_image
 
         # 1. seed program, byte for byte upstream
         (entry_dir / "input").mkdir(exist_ok=True)
@@ -171,16 +173,6 @@ def main() -> int:
         script = entry_dir / "predict.sh"
         script.write_text(render(entry_id, oracle, image), encoding="utf-8")
         script.chmod(0o755)
-
-        # 2b. the container-pool helpers
-        for template_name, target_name in (
-            ("docker-up.sh.tmpl", "docker-up.sh"),
-            ("docker-down.sh.tmpl", "docker-down.sh"),
-        ):
-            target = entry_dir / target_name
-            target.write_text((TOOLS_ROOT / "templates" / template_name).read_text(encoding="utf-8"),
-                              encoding="utf-8")
-            target.chmod(0o755)
 
         # 3. metadata
         meta_path = entry_dir / "metadata.json"
@@ -220,42 +212,27 @@ def main() -> int:
         }
         family = args.compiler or entry_dir.parent.name
         metadata["image_build"] = {
-            "dockerfile": f"docker/Dockerfile.{entry_id}",
-            "base_image": family_images.get(family, args.base_image),
+            "dockerfile": f"docker/Dockerfile.toolchain-{family}",
+            "base_image": "program-reduction/runtime:14.04",
             "build_script": "docker/build-all.sh",
-            "note": "the toolchain image already ships every compiler this entry's oracle calls",
+            "note": "shared toolchain image; entries with the same environment use it directly",
         }
         metadata["scripts"] = {
             "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
-            "docker-up.sh": "pre-start the containers predict.sh reuses",
-            "docker-down.sh": "stop those containers again",
         }
         # The files the dataset contract covers, with their hashes.
         metadata["files"] = {
             "predict.sh": sha256_file(script),
-            "docker-up.sh": sha256_file(entry_dir / "docker-up.sh"),
-            "docker-down.sh": sha256_file(entry_dir / "docker-down.sh"),
             "input/small.c": seed_sha,
         }
         meta_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
-        # 4. image recipe
-        if not args.no_dockerfile:
-            compilers = compilers_of(oracle)
-            family_image = family_images.get(family, args.base_image)
-            docker_dir = DATASET_ROOT / "docker"
-            docker_dir.mkdir(exist_ok=True)
-            (docker_dir / f"Dockerfile.{entry_id}").write_text(
-                DOCKERFILE.format(entry_id=entry_id, image=image,
-                                  base_image=family_image,
-                                  compilers=", ".join(compilers) or "(none)"),
-                encoding="utf-8")
-
         if args.dry_run:
             print(f"[dry] {entry_id}: oracle {sha256_file(oracle_path)[:12]} seed {seed_sha[:12]}")
         else:
+            compilers = compilers_of(oracle)
             print(f"[ok] {entry_id}: seed {seed_sha[:12]} oracle {sha256_file(oracle_path)[:12]} "
-                  f"compilers={','.join(compilers_of(oracle))}")
+                  f"compilers={','.join(compilers)}")
 
     return 0
 
