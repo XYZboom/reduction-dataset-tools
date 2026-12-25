@@ -23,21 +23,41 @@
     "compiler": {
       "type": "string",
       "description": "Compiler family; also the first level of the dataset directory tree.",
-      "examples": ["clang", "gcc", "ecj", "javac", "rust", "go"]
+      "examples": [
+        "clang",
+        "gcc",
+        "ecj",
+        "javac",
+        "rust",
+        "go"
+      ]
     },
     "bug_id": {
       "type": "string",
       "description": "Upstream bug identifier, kept verbatim from the source project.",
-      "examples": ["22382", "59903"]
+      "examples": [
+        "22382",
+        "59903"
+      ]
     },
     "language": {
       "type": "string",
-      "examples": ["c", "java", "rust"]
+      "examples": [
+        "c",
+        "java",
+        "rust"
+      ]
     },
     "defect_class": {
       "type": "string",
       "description": "What the oracle asserts. 'compiler-ice' means the defect compiler must crash.",
-      "enum": ["compiler-ice", "miscompilation", "wrong-result", "crash", "hang"]
+      "enum": [
+        "compiler-ice",
+        "miscompilation",
+        "wrong-result",
+        "crash",
+        "hang"
+      ]
     },
     "image": {
       "type": "string",
@@ -53,11 +73,24 @@
       "description": "Provenance of the upstream copy this entry was imported from.",
       "additionalProperties": false,
       "properties": {
-        "repo": { "type": "string" },
-        "path": { "type": "string" },
-        "git_head": { "type": ["string", "null"] },
-        "imported_at": { "type": "string" },
-        "notes": { "type": "string" }
+        "repo": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "git_head": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imported_at": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
       }
     },
     "oracle": {
@@ -69,14 +102,22 @@
           "type": "string",
           "description": "Path of the canonical oracle script, relative to the entry directory."
         },
-        "canonical_sha256": { "type": "string" },
+        "canonical_sha256": {
+          "type": "string"
+        },
         "exit_codes": {
           "type": "object",
           "description": "Meaning of the oracle exit code.",
           "properties": {
-            "0": { "type": "string" },
-            "1": { "type": "string" },
-            "125": { "type": "string" }
+            "0": {
+              "type": "string"
+            },
+            "1": {
+              "type": "string"
+            },
+            "125": {
+              "type": "string"
+            }
           }
         },
         "variants": {
@@ -86,9 +127,15 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "path": { "type": "string" },
-              "sha256": { "type": "string" },
-              "purpose": { "type": "string" },
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "purpose": {
+                "type": "string"
+              },
               "equivalence_evidence": {
                 "type": "string",
                 "description": "Path to the report proving identical verdicts against the canonical oracle."
@@ -101,7 +148,10 @@
     "files": {
       "type": "object",
       "description": "sha256 of every tracked file of this entry, keyed by path relative to the entry directory.",
-      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
     },
     "golden": {
       "type": "array",
@@ -110,10 +160,18 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "path": { "type": "string" },
-          "sha256": { "type": "string" },
-          "origin": { "type": "string" },
-          "expected_verdict": { "type": "string" }
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "expected_verdict": {
+            "type": "string"
+          }
         }
       }
     },
@@ -130,12 +188,56 @@
           "type": "string",
           "description": "One JSON record per candidate with its oracle verdict, relative to the entry directory."
         },
-        "num_candidates": { "type": "integer" },
-        "labels_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-        "archive_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "num_candidates": {
+          "type": "integer"
+        },
+        "labels_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "origin_run": {
           "type": "string",
           "description": "The recorded reduction run this trajectory was extracted from."
+        }
+      }
+    },
+    "clf": {
+      "type": "object",
+      "description": "Provenance and defect signature of a CLF-IR entry.",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "runner": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "print_language": {
+          "type": "string"
+        },
+        "kotlin_language_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upstream_bug": {
+          "type": "string"
+        },
+        "defect_signature": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     }

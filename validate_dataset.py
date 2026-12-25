@@ -18,7 +18,9 @@ DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 # mutant.rs for the Rust ones, input.xml for the XML ones.
 REQUIRED_FILES = ["predict.sh", "metadata.json"]
 SEED_FILES = {"clang": "input/small.c", "gcc": "input/small.c",
-              "rust": "input/mutant.rs", "xml": "input/input.xml"}
+              "rust": "input/mutant.rs", "xml": "input/input.xml",
+              "kotlin": "input/program.json", "groovy": "input/program.json",
+              "scala3": "input/program.json", "javac": "input/program.json"}
 
 
 def sha256_file(path: Path) -> str:

@@ -1,0 +1,189 @@
+{
+  "clf_version": "v0.2.0",
+  "clf_commit": "3fba177957c2352ef43027ba1642dc8a031567da",
+  "clf_repo": "https://github.com/XYZboom/CrossLangFuzzer",
+  "data_repo": "https://github.com/XYZboom/DRReduceData",
+  "data_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+  "entries": [
+    {
+      "entry_id": "kotlin-74147",
+      "compiler": "kotlin",
+      "bug_id": "74147",
+      "upstream_id": "KT-74147",
+      "source_path": "CLF-IR/KT-74147/ori/main.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "1.9",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "signature": [
+        "type parameter T0 of 'I1' has inconsistent values: I0, A2"
+      ]
+    },
+    {
+      "entry_id": "kotlin-74148",
+      "compiler": "kotlin",
+      "bug_id": "74148",
+      "upstream_id": "KT-74148",
+      "source_path": "CLF-IR/KT-74148/ori/main.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "1.9",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "signature": [
+        "class 'A2' is not abstract and does not implement abstract base class member public abstract fun func(arg0: A0<Any>, arg1: A1): Any defined in A1"
+      ]
+    },
+    {
+      "entry_id": "kotlin-74151",
+      "compiler": "kotlin",
+      "bug_id": "74151",
+      "upstream_id": "KT-74151",
+      "source_path": "CLF-IR/KT-74151/ori/main.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "1.9",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "signature": [
+        "class 'A3' must override public open fun func(arg0: A0<Any>): Unit defined in A2 because it inherits many implementations of it"
+      ]
+    },
+    {
+      "entry_id": "kotlin-74160",
+      "compiler": "kotlin",
+      "bug_id": "74160",
+      "upstream_id": "KT-74160",
+      "source_path": "CLF-IR/KT-74160/ori/main-min.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "1.9",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "signature": [
+        "class 'A2' must override public final fun func(): Unit defined in A1 because it inherits many implementations of it"
+      ]
+    },
+    {
+      "entry_id": "kotlin-74174",
+      "compiler": "kotlin",
+      "bug_id": "74174",
+      "upstream_id": "KT-74174",
+      "source_path": "CLF-IR/KT-74174/ori/main.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "2.0",
+      "runner": "kotlin",
+      "target": "K2Jdk17Compiler",
+      "signature": [
+        "inherited platform declarations clash",
+        "same JVM signature (func(LI0;Ljava/lang/Object;)Ljava/lang/Object;)"
+      ]
+    },
+    {
+      "entry_id": "kotlin-78819",
+      "compiler": "kotlin",
+      "bug_id": "78819",
+      "upstream_id": "KT-78819",
+      "source_path": "CLF-IR/KT-78819-1/main.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "2.0",
+      "runner": "kotlin",
+      "target": "K2Jdk17Compiler",
+      "signature": [
+        "class 'A5' is not abstract and does not implement abstract member:"
+      ]
+    },
+    {
+      "entry_id": "kotlin-79508",
+      "compiler": "kotlin",
+      "bug_id": "79508",
+      "upstream_id": "KT-79508",
+      "source_path": "CLF-IR/KT-79508/auto-gen/00000198b12ac2ef.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "1.9",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "signature": [
+        "class 'F7FhyV49' is not abstract and does not implement abstract base class member public abstract fun <T3 : Any, T4 : FhklLYJ!, T5 : FhklLYJ> zbNmG(aEVg: FhklLYJ!): FhklLYJ? defined in ZaIGZQeA"
+      ]
+    },
+    {
+      "entry_id": "kotlin-80382",
+      "compiler": "kotlin",
+      "bug_id": "80382",
+      "upstream_id": "KT-80382",
+      "source_path": "CLF-IR/KT-80382/auto-gen/00000198dcc06814.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "1.9",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "signature": [
+        "class 'WON9n1' is not abstract and does not implement abstract base class member public abstract fun tPRgvW(xuv: D6Pb?, z8XRyzQ: UIqj3y8?, aTQFW6: T6 & Any): Any defined in YEMgtn"
+      ]
+    },
+    {
+      "entry_id": "kotlin-80387",
+      "compiler": "kotlin",
+      "bug_id": "80387",
+      "upstream_id": "KT-80387",
+      "source_path": "CLF-IR/KT-80387/auto-gen/00000198dde21241.json",
+      "family": "kotlin",
+      "print_language": "kotlin",
+      "kotlin_language_version": "1.9",
+      "runner": "kotlin",
+      "target": "K1Jdk8Compiler",
+      "signature": [
+        "class 'GUX9' is not abstract and does not implement abstract base class member public abstract fun mS1wHHDC(bYvSYA: GFfuxGI, uLMcI: Cu7GAF0<Any, Any>, iGpI3C: Any): Unit defined in E5PJ"
+      ]
+    },
+    {
+      "entry_id": "groovy-11550",
+      "compiler": "groovy",
+      "bug_id": "11550",
+      "upstream_id": "GROOVY-11550",
+      "source_path": "CLF-IR/GROOVY-11550-1/main.json",
+      "family": "groovy",
+      "print_language": "groovy",
+      "runner": "groovy",
+      "target": "groovy-4.0.24",
+      "signature": [
+        "The return type of java.lang.Object cbnQTZ",
+        "is incompatible with java.lang.Void"
+      ]
+    },
+    {
+      "entry_id": "scala3-22310",
+      "compiler": "scala3",
+      "bug_id": "22310",
+      "upstream_id": "SCALA3-22310",
+      "source_path": "CLF-IR/SCALA3-22310-1/main.json",
+      "family": "scala",
+      "print_language": "scala",
+      "runner": "scala",
+      "target": "scala2-2.13.15",
+      "signature": [
+        "method owxI overrides nothing"
+      ]
+    },
+    {
+      "entry_id": "javac-8361835",
+      "compiler": "javac",
+      "bug_id": "8361835",
+      "upstream_id": "JDK-8361835",
+      "source_path": "CLF-IR/JDK-8361835-1/main.json",
+      "family": "javac",
+      "print_language": "kotlin",
+      "runner": "kotlin",
+      "target": "K2Jdk17Compiler(Java)",
+      "signature": [
+        "RkHi",
+        "is not within bounds of type-variable"
+      ]
+    }
+  ]
+}
