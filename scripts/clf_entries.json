@@ -4,20 +4,114 @@
   "clf_repo": "https://github.com/XYZboom/CrossLangFuzzer",
   "data_repo": "https://github.com/XYZboom/DRReduceData",
   "data_head": "c3180d6f3daa083a4138b8593246b10b99414072",
+  "organization": "one bug entry = one shared property checker + one shared base image + N reduced programs",
   "entries": [
     {
       "entry_id": "kotlin-74147",
       "compiler": "kotlin",
       "bug_id": "74147",
       "upstream_id": "KT-74147",
-      "source_path": "CLF-IR/KT-74147/ori/main.json",
       "family": "kotlin",
       "print_language": "kotlin",
-      "kotlin_language_version": "1.9",
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
-      "signature": [
-        "type parameter .* has inconsistent values"
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "type parameter .* has inconsistent values"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198c8ef4394.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198c8f08976.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca49420b.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca4a5006.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca4b5dee.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198ca4c6b2d.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198cc47f70c.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198cc491cf4.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/auto-gen/00000198cc4a2d25.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/heighten1.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/heighten2.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/heighten_widen1.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/widen1.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/widen2.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/widen3.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/widen4.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/widen5.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/widen6.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/mutated/widen7.json",
+          "clf_ir_class": "C04"
+        },
+        {
+          "source_path": "CLF-IR/KT-74147/ori/main.json",
+          "clf_ir_class": "C04"
+        }
       ]
     },
     {
@@ -25,14 +119,162 @@
       "compiler": "kotlin",
       "bug_id": "74148",
       "upstream_id": "KT-74148",
-      "source_path": "CLF-IR/KT-74148/ori/main.json",
       "family": "kotlin",
       "print_language": "kotlin",
-      "kotlin_language_version": "1.9",
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
-      "signature": [
-        "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\([^?&)]*\\): Any defined in"
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\([^&)]*\\)"
+            ],
+            [
+              "is not abstract and does not implement abstract member public abstract fun [A-Za-z0-9_]+\\([^&)]*\\)"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/heighten1.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/heighten2.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/heighten3.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/heighten_widen1.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/heighten_widen2.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/heighten_widen3.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/widen1.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/widen2.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/mutated/widen3.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-74148/ori/main.json",
+          "clf_ir_class": "C07"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198dde1baa5.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198dde21241.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198dde26b0e.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198dde2be81.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddf7db98.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddf81d94.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddf91359.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddf95743.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddf99f43.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddf9e4a0.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e21b3fbf.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e21badc5.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e21bf886.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e3cd7d09.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e3cdf515.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e70fe1e5.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e7102395.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e8238e50.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e8b92232.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e8e3dc1e.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e8e40c87.json",
+          "clf_ir_class": "C15"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e995225c.json",
+          "clf_ir_class": "C16"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198eb040e50.json",
+          "clf_ir_class": "C16"
+        }
       ]
     },
     {
@@ -40,14 +282,67 @@
       "compiler": "kotlin",
       "bug_id": "74151",
       "upstream_id": "KT-74151",
-      "source_path": "CLF-IR/KT-74151/ori/main.json",
       "family": "kotlin",
       "print_language": "kotlin",
-      "kotlin_language_version": "1.9",
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
-      "signature": [
-        "must override public open fun "
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "must override public open fun "
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/heighten_extra_func1.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/heighten_no_extra_func1.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func1.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func2.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func3.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func4.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func5.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/mutated/widen_no_extra_func6.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-74151/ori/main.json",
+          "clf_ir_class": "C08"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ecdfa7.json",
+          "clf_ir_class": "C17"
+        }
       ]
     },
     {
@@ -55,14 +350,79 @@
       "compiler": "kotlin",
       "bug_id": "74160",
       "upstream_id": "KT-74160",
-      "source_path": "CLF-IR/KT-74160/ori/main-min.json",
       "family": "kotlin",
       "print_language": "kotlin",
-      "kotlin_language_version": "1.9",
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
-      "signature": [
-        "must override public final fun "
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "must override public final fun "
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/heighten_no_extra_func1.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/heighten_widen_no_extra_func1.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/heighten_widen_no_extra_func2.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_extra_func1.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_extra_func2.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_extra_func3.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func1.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func2.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func3.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func4.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/mutated/widen_no_extra_func5.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/ori/main-manual.json",
+          "clf_ir_class": "C06"
+        },
+        {
+          "source_path": "CLF-IR/KT-74160/ori/main-min.json",
+          "clf_ir_class": "C06"
+        }
       ]
     },
     {
@@ -70,14 +430,343 @@
       "compiler": "kotlin",
       "bug_id": "74174",
       "upstream_id": "KT-74174",
-      "source_path": "CLF-IR/KT-74174/ori/main.json",
       "family": "kotlin",
       "print_language": "kotlin",
-      "kotlin_language_version": "2.0",
       "runner": "kotlin",
       "target": "K2Jdk17Compiler",
-      "signature": [
-        "inherited platform declarations clash"
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "2.0",
+          "signature_any": [
+            [
+              "inherited platform declarations clash"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "1.9",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-74174/mutated/heighten_no_extra_func1.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-74174/mutated/widen_no_extra_func1.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-74174/mutated/widen_no_extra_func2.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-74174/mutated/widen_no_extra_func3.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-74174/ori/main.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab390ae.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198984892e1.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898578ca0.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989857eb87.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898584963.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985892ec.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989871f2c1.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989888975b.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198988b503d.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198988bd09d.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198988c616e.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198988ce762.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a6fad5.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a763af.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a7cdbe.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a83824.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a89a44.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a8fbc6.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b5ec33.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898bd0d5a.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898bda2bc.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898be3ecb.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898bed815.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898bf732a.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898c012f0.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898c2c6f1.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898c35468.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898c40113.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898c47c8a.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898c92d95.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898c9a82e.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ca1513.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ca97c9.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d13b66.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d1a1de.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d213ee.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d27c76.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d659ee.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d6bb19.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e06d95.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e0dada.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e801eb.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e8f139.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e990c1.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ea1264.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f69932.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f70a90.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f7863b.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f7fae5.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f878b7.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f8f2b3.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f96c08.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898f9eb71.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fa64ed.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fae5a0.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989925dee4.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899264dea.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989926c6b1.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198992fb4be.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993043c9.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989930da4b.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995c4848.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989963378b.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989964784c.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989979832c.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989979fd19.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997a85f5.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997b029b.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997b74ea.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997bfc02.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997c6e7d.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997ce8ea.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997d61be.json",
+          "clf_ir_class": "C03"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198998b9036.json",
+          "clf_ir_class": "C03"
+        }
       ]
     },
     {
@@ -85,44 +774,549 @@
       "compiler": "kotlin",
       "bug_id": "78819",
       "upstream_id": "KT-78819",
-      "source_path": "CLF-IR/KT-78819-1/main.json",
       "family": "kotlin",
       "print_language": "kotlin",
-      "kotlin_language_version": "2.0",
       "runner": "kotlin",
       "target": "K2Jdk17Compiler",
-      "signature": [
-        "is not abstract and does not implement abstract member:"
-      ]
-    },
-    {
-      "entry_id": "kotlin-79508",
-      "compiler": "kotlin",
-      "bug_id": "79508",
-      "upstream_id": "KT-79508",
-      "source_path": "CLF-IR/KT-79508/auto-gen/00000198b12ac2ef.json",
-      "family": "kotlin",
-      "print_language": "kotlin",
-      "kotlin_language_version": "1.9",
-      "runner": "kotlin",
-      "target": "K1Jdk8Compiler",
-      "signature": [
-        "is not abstract and does not implement abstract base class member public abstract fun <.*> [A-Za-z0-9_]+\\([^?)]*\\): [A-Za-z0-9_]+.* defined in"
-      ]
-    },
-    {
-      "entry_id": "kotlin-80382",
-      "compiler": "kotlin",
-      "bug_id": "80382",
-      "upstream_id": "KT-80382",
-      "source_path": "CLF-IR/KT-80382/auto-gen/00000198dcc06814.json",
-      "family": "kotlin",
-      "print_language": "kotlin",
-      "kotlin_language_version": "1.9",
-      "runner": "kotlin",
-      "target": "K1Jdk8Compiler",
-      "signature": [
-        "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\(.* & .*\\): Any defined in"
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "2.0",
+          "signature_any": [
+            [
+              "is not abstract and does not implement abstract member:"
+            ],
+            [
+              "is not abstract and does not implement abstract members:"
+            ],
+            [
+              "is not abstract and does not implement abstract base class member:"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "1.9",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-78819-1/main.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab8520c.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab8a2bb.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab8f1b7.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab944c4.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab98f3d.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987ab9e017.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987aba3277.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987aba7d0d.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001987abad074.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198984c911f.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985ded29.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985e416b.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985e92b2.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985ee66d.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985f3965.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985f9ae4.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198985fee57.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198986041ac.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198986094a1.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989860e883.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989861451e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989861955e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989861e96d.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989867412d.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989867a5cf.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898680726.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989868718f.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989868cbc8.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898692d98.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198986996b3.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989869feba.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989870e083.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989872546e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198987687a7.json",
+          "clf_ir_class": "C14"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989887fae7.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a102c5.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a15ec5.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a1d119.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a228fd.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a281d7.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a2d841.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a33208.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a38a43.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a3f76c.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a44f7e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a4bb32.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898a51a8f.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ac3a8f.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ac989a.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898acf6db.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ad4a82.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ad9f23.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898adf5aa.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ae5856.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898aeb027.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898af0551.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898af5a6c.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b548fb.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b66329.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b6eb67.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898b75924.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898cfbcae.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898d01c99.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e768be.json",
+          "clf_ir_class": "C14"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898e85ef9.json",
+          "clf_ir_class": "C14"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fbe3d6.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fc3705.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fc981c.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fcf5e0.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898fefc7c.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ff6b02.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019898ffcb55.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990413ee.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899045454.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899048921.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989904db47.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990514dd.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990b8135.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990bfb85.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990c62c5.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990ccc84.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990d56fa.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990dbc7c.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990e2de7.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990e8e8e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990ef6c8.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198990f7af6.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198991000cb.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989910e48f.json",
+          "clf_ir_class": "C14"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899185e68.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989918a6c0.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899191907.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899197e52.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989919cbf9.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198991a35e9.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198991a7bf4.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198991ace43.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993a9708.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993b0a6e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993b6a2e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993c4a65.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993ca433.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993cf868.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198993d4675.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995dcfab.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995e12e8.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995e52a1.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995eb798.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995ef957.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995f3a0f.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198995f7f49.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899638f67.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989963f30e.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989964d19b.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997598f9.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989975f638.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997664b7.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989976d08a.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899772bb8.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899778a26.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198997f354f.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989981299f.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989981e6e8.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/0000019899879400.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/000001989987f2e0.json",
+          "clf_ir_class": "C01"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198998b0246.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/auto-gen/00000198998bfcb8.json",
+          "clf_ir_class": "C13"
+        },
+        {
+          "source_path": "CLF-IR/KT-78819/mutated/complex1.json",
+          "clf_ir_class": "C01"
+        }
       ]
     },
     {
@@ -130,28 +1324,95 @@
       "compiler": "kotlin",
       "bug_id": "80387",
       "upstream_id": "KT-80387",
-      "source_path": "CLF-IR/KT-80387/auto-gen/00000198dde21241.json",
       "family": "kotlin",
       "print_language": "kotlin",
-      "kotlin_language_version": "1.9",
       "runner": "kotlin",
       "target": "K1Jdk8Compiler",
-      "signature": [
-        "is not abstract and does not implement abstract base class member public abstract fun [A-Za-z0-9_]+\\(.*\\): Unit defined in"
-      ]
-    },
-    {
-      "entry_id": "groovy-11550",
-      "compiler": "groovy",
-      "bug_id": "11550",
-      "upstream_id": "GROOVY-11550",
-      "source_path": "CLF-IR/GROOVY-11550-1/main.json",
-      "family": "groovy",
-      "print_language": "groovy",
-      "runner": "groovy",
-      "target": "groovy-4.0.24",
-      "signature": [
-        "The return type of .* is incompatible with"
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "kotlin-differential",
+        "primary": {
+          "kotlin_language_version": "1.9",
+          "signature_any": [
+            [
+              "inherited platform declarations clash"
+            ]
+          ]
+        },
+        "other": {
+          "kotlin_language_version": "2.0",
+          "expect": "clean"
+        }
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddb3b312.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ddf8d045.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198dfd81d6a.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e3b4bbd3.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e70e9f7a.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e70f53ee.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e88a886a.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e98bcd9f.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e98c5738.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e995a2e1.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e9e73cb6.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e9e7b5b1.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198e9ea0e42.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ea1203fa.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198ea343e2a.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198eb0d1b5a.json",
+          "clf_ir_class": "C05"
+        },
+        {
+          "source_path": "CLF-IR/KT-80387/auto-gen/00000198eb0d81bb.json",
+          "clf_ir_class": "C05"
+        }
       ]
     },
     {
@@ -159,13 +1420,24 @@
       "compiler": "scala3",
       "bug_id": "22310",
       "upstream_id": "SCALA3-22310",
-      "source_path": "CLF-IR/SCALA3-22310-1/main.json",
       "family": "scala",
       "print_language": "scala",
       "runner": "scala",
       "target": "scala2-2.13.15",
-      "signature": [
-        "overrides nothing"
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "single-target",
+        "signature_any": [
+          [
+            "overrides nothing"
+          ]
+        ]
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/SCALA3-22310-1/main.json",
+          "clf_ir_class": "C10"
+        }
       ]
     },
     {
@@ -173,14 +1445,380 @@
       "compiler": "javac",
       "bug_id": "8361835",
       "upstream_id": "JDK-8361835",
-      "source_path": "CLF-IR/JDK-8361835-1/main.json",
       "family": "javac",
       "print_language": "kotlin",
       "runner": "kotlin",
-      "target": "K2Jdk17Compiler(Java)",
-      "signature": [
-        "is not within bounds of type-variable"
+      "target": "javac-17-two-step",
+      "image": "program-reduction/toolchain-clf:latest",
+      "checker": {
+        "kind": "javac-two-step",
+        "pipeline": "K2JVMCompiler(2.0, Kotlin+Java) then javac -source 8 -target 8 with Kotlin classes on classpath",
+        "signature_any": [
+          [
+            "is not within bounds of type-variable"
+          ]
+        ]
+      },
+      "programs": [
+        {
+          "source_path": "CLF-IR/JDK-8361835-1/main.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b20bc5d8.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b21206d0.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b214802d.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b221b7ee.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2232823.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2290946.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b22cafef.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b22d59cf.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b232a67e.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b236580c.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b236d6a8.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2375cf1.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2380a79.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b23b5a22.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b23d278d.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2506176.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2511932.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b25ac5ae.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b25f8cd2.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26551a9.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26a5bbf.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26b4fcf.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26cdbfa.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b26d53c6.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b28b3cd0.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b28fafea.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2909c2d.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2952186.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2d83d21.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b2f3f6aa.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b30c9c60.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b31cbc3b.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b31d6653.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b330cf28.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b355bd33.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b358f0ba.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b359b621.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b3659228.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b36a5678.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b36fff07.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b380833d.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b3813a1c.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b383bdd6.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b3846a75.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b38516a3.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b40451f3.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b40864f4.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b43bb339.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b43ed179.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4486ae1.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b45ff091.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4683d5a.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b476750b.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b484cb5a.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4858e12.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b486a3af.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b48e0046.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b49b941d.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b49faea6.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4aa7b51.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4c59e28.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4c90abc.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4c98d5c.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4ccf81e.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4de2a98.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4e31e26.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4edcbac.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b4fc4bd1.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b532eeff.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5368a6d.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b540cb80.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b54ab1b7.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b55330e6.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5558078.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5565e2d.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b559a214.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b55ce0ab.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5633ae1.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b564e970.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b57890f0.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b58309e5.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b592f25b.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5938d64.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5998030.json",
+          "clf_ir_class": "C02"
+        },
+        {
+          "source_path": "CLF-IR/JDK-8361835/auto-gen/00000198b5a9326f.json",
+          "clf_ir_class": "C02"
+        }
       ]
+    }
+  ],
+  "pending_recheck": [
+    {
+      "entry_id": "kotlin-79508",
+      "reason": "sole CLF-IR/bugdata program triggers K1 ABSTRACT_CLASS_MEMBER_NOT_IMPLEMENTED, not YouTrack KT-79508 platform clash; no valid trigger found yet"
+    },
+    {
+      "entry_id": "kotlin-80382",
+      "reason": "sole CLF-IR/bugdata program triggers K1 ABSTRACT_CLASS_MEMBER_NOT_IMPLEMENTED, not YouTrack KT-80382 platform clash; no valid trigger found yet"
+    },
+    {
+      "entry_id": "groovy-11550",
+      "reason": "current program triggers 'return type incompatible with java.lang.Void'; YouTrack/Jira sample (name clash false negative) compiles clean under Groovy 4.0.24, symptom does not match"
     }
   ]
 }

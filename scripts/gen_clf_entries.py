@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
 """Generate the CLF-IR entries of the dataset.
 
-The CLF-IR entries share one pinned toolchain image (CLF v0.2.0 plus the
-cross-language fuzzer's IR printer and compilers) and one oracle per entry: a
-signature-matching check of the recorded defect.  The manifest
-``scripts/clf_entries.json`` lists the entries, their seeds in the CLF-IR data
-and their defect signatures.
-
-Usage:
-    DATASET_ROOT=... CLF_IR_DIR=... python3 scripts/gen_clf_entries.py [--entry ID]
+Each bug entry has ONE property checker (oracle) and ONE shared base
+environment image, and multiple reduced programs in input/.  The manifest
+``scripts/clf_entries.json`` lists the entries, their reduced programs and
+their checker specifications.
 """
 from __future__ import annotations
 
@@ -45,15 +41,36 @@ def docker_image_id(image: str) -> str | None:
     return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
 
 
+def signature_groups(checker: dict) -> list[list[str]]:
+    if "primary" in checker:
+        return checker["primary"]["signature_any"]
+    return checker["signature_any"]
+
+
+def render_signature_fn(checker: dict) -> str:
+    groups = signature_groups(checker)
+    lines = ["match_signature() {", '  local out="$1"']
+    for group in groups:
+        conds = [f"printf '%s' \"$out\" | grep -Eq -- {shq(p)}" for p in group]
+        lines.append("  if " + " && ".join(conds) + "; then return 0; fi")
+    lines += ["  return 1", "}"]
+    return "\n".join(lines)
+
+
 def render_oracle(entry: dict) -> str:
     tmpl = (TOOLS_ROOT / "templates" / "oracle-clf.sh.tmpl").read_text(encoding="utf-8")
-    tokens = "\n".join("  " + shq(t) for t in entry["signature"])
+    chk = entry["checker"]
+    primary = chk.get("primary", {})
+    other = chk.get("other", {})
     return (tmpl
             .replace("{{ENTRY_ID}}", entry["entry_id"])
             .replace("{{FAMILY}}", entry["family"])
             .replace("{{PRINT_LANG}}", entry["print_language"])
-            .replace("{{SIGNATURE_TOKENS}}", tokens)
-            .replace("{{KOTLIN_LANG_VERSION}}", entry.get("kotlin_language_version", "")))
+            .replace("{{KIND}}", chk["kind"])
+            .replace("{{PRIMARY_LANG_VERSION}}", str(primary.get("kotlin_language_version", "")))
+            .replace("{{OTHER_LANG_VERSION}}", str(other.get("kotlin_language_version", "")))
+            .replace("{{EXPECT_OTHER_CLEAN}}", "1" if other.get("expect") == "clean" else "0")
+            .replace("{{SIGNATURE_FN}}", render_signature_fn(chk)))
 
 
 def render_predict(entry: dict, oracle_body: str) -> str:
@@ -65,15 +82,12 @@ def render_predict(entry: dict, oracle_body: str) -> str:
 
 
 def render_dockerfile(entry: dict) -> str:
-    return f"""# Oracle image for {entry['entry_id']}
+    return f"""# Base environment image shared by the CLF entries.
 #
-# Build:
-#     docker build -t program-reduction/{entry['entry_id']}:latest \\
-#         -f docker/Dockerfile.{entry['entry_id']} .
+# Metadata.image of this entry points at {BASE_IMAGE}.
 #
-# The CLF toolchain image already ships the IR printer and the compilers this
-# entry's oracle calls.
-#
+# The CLF toolchain image ships the pinned IR printer and the compilers this
+# entry's checker calls.
 FROM {BASE_IMAGE}
 
 LABEL program-reduction.entry="{entry['entry_id']}"
@@ -81,6 +95,13 @@ LABEL program-reduction.entry="{entry['entry_id']}"
 WORKDIR /results
 ENTRYPOINT ["/bin/bash"]
 """
+
+
+def flatten_signatures(checker: dict) -> list[str]:
+    out = []
+    for g in signature_groups(checker):
+        out.extend(g)
+    return out
 
 
 def main() -> int:
@@ -99,18 +120,35 @@ def main() -> int:
         wanted = set(args.entry)
         entries = [e for e in entries if e["entry_id"] in wanted]
 
+    base_image_id = docker_image_id(BASE_IMAGE) or ("sha256:" + "0" * 64)
+
     for entry in entries:
         entry_id = entry["entry_id"]
         entry_dir = DATASET_ROOT / "datasets" / entry["compiler"] / entry_id
-        (entry_dir / "input").mkdir(parents=True, exist_ok=True)
+        input_dir = entry_dir / "input"
+        input_dir.mkdir(parents=True, exist_ok=True)
 
-        seed_src = CLF_IR_DIR / entry["source_path"]
-        if not seed_src.is_file():
-            print(f"[skip] {entry_id}: missing seed {seed_src}")
-            continue
-        seed_dst = entry_dir / "input" / "program.json"
-        seed_dst.write_bytes(seed_src.read_bytes())
+        prog_meta = []
+        file_hashes = {}
+        for idx, p in enumerate(entry["programs"], 1):
+            src = CLF_IR_DIR / p["source_path"].removeprefix("CLF-IR/")
+            if not src.is_file():
+                print(f"[skip] {entry_id}: missing program {src}")
+                continue
+            name = "program.json" if idx == 1 else f"program_{idx:03d}.json"
+            dst = input_dir / name
+            dst.write_bytes(src.read_bytes())
+            rel = f"input/{name}"
+            h = sha256_file(dst)
+            file_hashes[rel] = h
+            prog_meta.append({
+                "file": rel,
+                "source_path": p["source_path"],
+                "clf_ir_class": p.get("clf_ir_class"),
+                "sha256": h,
+            })
 
+        checker = entry["checker"]
         oracle_body = render_oracle(entry)
         script = entry_dir / "predict.sh"
         script.write_text(render_predict(entry, oracle_body), encoding="utf-8")
@@ -126,34 +164,37 @@ def main() -> int:
         dockerfile = DATASET_ROOT / "docker" / f"Dockerfile.{entry_id}"
         dockerfile.write_text(render_dockerfile(entry), encoding="utf-8")
 
-        image = f"program-reduction/{entry_id}:latest"
-        image_id = docker_image_id(image) or ("sha256:" + "0" * 64)
+        primary = checker.get("primary", {})
+        other = checker.get("other", {})
+        source_dirs = sorted({str(Path(p["source_path"]).parent).replace("CLF-IR/", "") for p in prog_meta})
         metadata = {
             "entry_id": entry_id,
             "compiler": entry["compiler"],
             "bug_id": entry["bug_id"],
             "language": "ir",
             "defect_class": "compiler-ice",
-            "image": image,
-            "image_id": image_id,
+            "image": BASE_IMAGE,
+            "image_id": base_image_id,
             "image_build": {
                 "dockerfile": f"docker/Dockerfile.{entry_id}",
                 "base_image": BASE_IMAGE,
                 "build_script": "docker/build-all.sh",
-                "note": "the CLF toolchain image ships the pinned IR printer and the compilers of the CLF entries",
+                "note": "one shared base environment image for all reduced programs of this bug",
             },
             "source": {
                 "repo": data_repo,
-                "path": entry["source_path"],
+                "path": "CLF-IR",
                 "git_head": data_head,
-                "notes": f"the CLF-IR trigger program of {entry['upstream_id']} (CLF {clf_version})",
+                "notes": f"{len(prog_meta)} reduced programs of {entry['upstream_id']} "
+                         f"(CLF {clf_version}); source dirs: {', '.join(source_dirs)}",
             },
             "entry_point": "predict.sh",
             "input": {
                 "directory": "input",
-                "files": ["input/program.json"],
-                "sha256": {"input/program.json": sha256_file(seed_dst)},
-                "note": "the CLF IR trigger program (JSON), byte for byte from the source path",
+                "files": [p["file"] for p in prog_meta],
+                "sha256": {p["file"]: p["sha256"] for p in prog_meta},
+                "programs": prog_meta,
+                "note": "all reduced programs of this bug share the property checker and the base image",
             },
             "scripts": {
                 "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
@@ -177,20 +218,22 @@ def main() -> int:
                 "runner": entry["runner"],
                 "target": entry["target"],
                 "print_language": entry["print_language"],
-                "kotlin_language_version": entry.get("kotlin_language_version"),
+                "kotlin_language_version": primary.get("kotlin_language_version"),
+                "other_kotlin_language_version": other.get("kotlin_language_version"),
                 "upstream_bug": entry["upstream_id"],
-                "defect_signature": entry["signature"],
+                "defect_signature": flatten_signatures(checker),
+                "checker": checker,
             },
             "files": {
                 "predict.sh": sha256_file(script),
                 "docker-up.sh": sha256_file(entry_dir / "docker-up.sh"),
                 "docker-down.sh": sha256_file(entry_dir / "docker-down.sh"),
-                "input/program.json": sha256_file(seed_dst),
+                **file_hashes,
             },
         }
         (entry_dir / "metadata.json").write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n",
                                                  encoding="utf-8")
-        print(f"[ok] {entry_id}")
+        print(f"[ok] {entry_id}: {len(prog_meta)} programs")
 
     return 0
 
