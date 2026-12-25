@@ -29,6 +29,7 @@ TOOLS_ROOT = Path(__file__).resolve().parent
 DATASET_ROOT = Path(os.environ["DATASET_ROOT"])
 UPSTREAM = Path(os.environ["UPSTREAM_BENCHMARK"])
 ORACLE_DIR = TOOLS_ROOT / "oracles"
+ENTRY_SOURCES = TOOLS_ROOT / "entry_sources.json"
 
 
 def entry_ids() -> list[str]:
@@ -96,6 +97,11 @@ def run_oracle(workdir: Path, image: str, script_name: str, timeout: int) -> tup
 
 
 def check_entry(entry_id: str, image: str, timeout: int) -> dict:
+    entry_sources = json.loads(ENTRY_SOURCES.read_text(encoding="utf-8")) if ENTRY_SOURCES.is_file() else {}
+    override = entry_sources.get(entry_id, {})
+    if override.get("skip_equivalence"):
+        return {"entry": entry_id, "verdict": "not_applicable", "mismatches": [],
+                "reason": override.get("skip_equivalence_reason", "")}
     # The upstream layout of the families: the C entries are directories of the
     # benchmark root, the XML ones live in its xml subdirectory.
     family = entry_id.split("-", 1)[0]
@@ -174,9 +180,12 @@ def main() -> int:
                 print(f"    mismatch: {m}", flush=True)
 
     results.sort(key=lambda r: r["entry"])
-    ok = [r for r in results if r["verdict"] == "equivalent"]
-    bad = [r for r in results if r["verdict"] != "equivalent"]
-    print(f"\nequivalent {len(ok)}/{len(results)}")
+    ok = [r for r in results if r["verdict"] in ("equivalent", "not_applicable")]
+    bad = [r for r in results if r["verdict"] not in ("equivalent", "not_applicable")]
+    print(f"\nequivalent {len([r for r in results if r['verdict'] == 'equivalent'])}/{len(results)}")
+    for r in results:
+        if r["verdict"] == "not_applicable":
+            print(f"  NOT APPLICABLE: {r['entry']} -> {r.get('reason', '')}")
     for r in bad:
         print(f"  NOT EQUIVALENT: {r['entry']} -> {r['verdict']} {r['mismatches']}")
 

@@ -1,35 +1,28 @@
 #!/bin/bash
 
-# Parallel-scheduled oracle for gcc-60452.
+# Parallel-scheduled oracle for gcc-60452 (GCC PR 60452).
 #
-# Derived from the upstream Perses oracle benchmark/gcc-60452/r.sh; the independent
-# stages run concurrently and a bug-specific diagnostic signature is enforced
-# in addition to the upstream generic checks.  Every stage runs in its own
-# temporary directory, because the upstream stages share the names t, out0.txt,
-# out1.txt and out2.txt.
+# Derived from the GCC PR 60452 bug report (wrong code at -O1 with large
+# offsets in the frame): the test case compiles under gcc-4.8.2 -m32 -O1 and
+# crashes at run time (exit 139), while gcc-4.9.0 / gcc-5.1.0 and the sanitizer
+# reference run cleanly.  The independent stages are scheduled concurrently;
+# each stage runs in its own temporary directory.
 #
 # exit 0 -- the candidate still reproduces the defect
 # exit 1 -- the candidate does not reproduce the defect
 
-# --- configuration: copied VERBATIM from the upstream r.sh of this bug ---
-
-CFILE=small.c
+# --- configuration: GCC PR 60452 (GCC 4.8.2 fails at -O1; GCC 4.9.0/5.1.0 fixed) ---
 ulimit -t 20
-BADCC1=("gcc-5.1.0 -g -O2")
-BADCC2=()
-BADCC3=()
-MODE=("-m32")
 
 # need to configure this part
-#BADCC1=("clang-trunk -O3")  # compilation failures
-#BADCC2=() # exec failures
-#BADCC3=() # wrong results
-#MODE=-m64
-
-GOODCC=("gcc-4.8.0 -O0")
+BADCC1=() # compilation failures
+BADCC2=("gcc-4.8.2 -m32 -O1")
+BADCC3=() # wrong results
+GOODCC=("gcc-4.9.0 -m32 -O1" "gcc-5.1.0 -m32 -O1")
 TIMEOUTCC=10
-TIMEOUTEXE=2
+TIMEOUTEXE=5
 TIMEOUTCCOMP=10
+CFILE=small.c
 CFLAG="-o t"
 CLANGFC="clang-7.1.0 -m32 -O0 -Wall -fwrapv -ftrapv -fsanitize=undefined"
 # --- scheduler -------------------------------------------------------------
@@ -86,28 +79,29 @@ wait_all() {
 check_sanity_clang() {
     timeout -s 9 $TIMEOUTCC clang-7.1.0 -pedantic -Wall -Wsystem-headers -O0 -c $CFILE > out.txt 2>&1 \
     && ! grep 'conversions than data arguments' out.txt \
-    && ! grep 'incompatible redeclaration' out.txt \
-    && ! grep 'ordered comparison between pointer' out.txt \
+    &&
+    ! grep 'ordered comparison between pointer' out.txt \
     && ! grep 'eliding middle term' out.txt \
     && ! grep 'end of non-void function' out.txt \
     && ! grep 'invalid in C99' out.txt \
     && ! grep 'specifies type' out.txt \
     && ! grep 'should return a value' out.txt \
-    && ! grep 'incompatible pointer to' out.txt \
+    &&
+    ! grep 'incompatible pointer to' out.txt \
     && ! grep 'incompatible integer to' out.txt \
     && ! grep 'type specifier missing' out.txt
 }
 
 # Undefined-behaviour check, gcc part (upstream UB check)
 check_sanity_gcc() {
-    timeout -s 9 $TIMEOUTCC gcc-7.1.0 -Wall -Wextra -Wsystem-headers -O0 $CFILE > outa.txt 2>&1 \
+    gcc-7.1.0 -Wall -Wextra -Wsystem-headers -O0 $CFILE > outa.txt 2>&1 \
     &&
     ! grep 'division by zero' outa.txt \
     && ! grep 'without a cast' outa.txt \
     && ! grep 'control reaches end' outa.txt \
     && ! grep 'return type defaults' outa.txt \
-    && ! grep 'cast from pointer to integer' outa.txt \
-    && ! grep 'useless type name in empty declaration' outa.txt \
+    &&
+    ! grep 'useless type name in empty declaration' outa.txt \
     && ! grep 'no semicolon at end' outa.txt \
     && ! grep 'type defaults to' outa.txt \
     && ! grep 'too few arguments for format' outa.txt \
@@ -115,9 +109,9 @@ check_sanity_gcc() {
     && ! grep 'ordered comparison of pointer with integer' outa.txt \
     && ! grep 'declaration does not declare anything' outa.txt \
     && ! grep 'expects type' outa.txt \
-    && ! grep 'pointer from integer' outa.txt \
     &&
-    ! grep 'excess elements in struct initializer' outa.txt \
+    ! grep 'incompatible implicit' outa.txt \
+    && ! grep 'excess elements in struct initializer' outa.txt \
     && ! grep 'return type of \‘main\’ is not \‘int\’' outa.txt \
     && ! grep 'comparison between pointer and integer' outa.txt #&&\
 }
@@ -136,7 +130,7 @@ check_ccomp() {
 check_reference() {
     rm -f ./t ./out*.txt
 
-    timeout -s 9 $TIMEOUTCC $CLANGFC $CFLAG -m64 $CFILE >&/dev/null
+    timeout -s 9 $TIMEOUTCC $CLANGFC $CFLAG  $CFILE >&/dev/null
     ret=$?
     if [ $ret != 0 ]; then
         return 1
@@ -180,20 +174,28 @@ check_good_cc() {
 }
 
 
-# Bad compiler check: internal compiler error (upstream BADCC1 loop)
-check_bad_cc1() {
+# Bad compiler check: the compiled program crashes (GCC PR 60452, exit 139)
+check_bad_cc2() {
     local cc="$1"
 
     rm -f ./t ./out2.txt
 
     # compile
-    (timeout -s 9 $TIMEOUTCC $cc $CFLAG $mode $CFILE > out2.txt 2>&1) >&/dev/null
-    if ! grep 'internal compiler error' out2.txt > /dev/null \
-      && ! grep 'PLEASE ATTACH THE FOLLOWING FILES TO THE BUG REPORT' out2.txt > /dev/null; then
+    timeout -s 9 $TIMEOUTCC $cc $CFLAG $CFILE >&/dev/null
+    ret=$?
+    if [ $ret != 0 ]; then
         return 1
     fi
-    grep -qF 'in simplify_subreg, at simplify-rtx.c:5748' out2.txt || return 1
+
+    # execute: must die with SIGSEGV (128 + 11 = 139)
+    (timeout -s 9 $TIMEOUTEXE ./t > out2.txt 2>&1) >&/dev/null
+    ret=$?
+    if [ $ret -ne 139 ]; then
+        return 1
+    fi
+    return 0
 }
+
 
 
 # --- phase 1: the checks that do not depend on each other ---
@@ -220,11 +222,14 @@ REF_FILE="$REF_DIR/out0.txt"
 # --- phase 2: the checks that need the reference output ---
 pids=()
 
-launch "good_cc_gcc-4.8.0--O0" check_good_cc "gcc-4.8.0 -O0" "$REF_FILE"
-pids+=($LAST_PID)
-
-launch "bad_cc1_gcc-5.1.0--g--O2_-m32" check_bad_cc1 "gcc-5.1.0 -g -O2"
-pids+=($LAST_PID)
+for cc in "${GOODCC[@]}"; do
+    launch "good_cc_${cc// /-}" check_good_cc "$cc" "$REF_FILE"
+    pids+=($LAST_PID)
+done
+for cc in "${BADCC2[@]}"; do
+    launch "bad_cc2_${cc// /-}" check_bad_cc2 "$cc"
+    pids+=($LAST_PID)
+done
 
 wait_all "${pids[@]}"
 

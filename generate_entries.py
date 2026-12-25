@@ -31,6 +31,7 @@ UPSTREAM = Path(os.environ["UPSTREAM_BENCHMARK"])
 TEMPLATE = TOOLS_ROOT / "templates" / "predict.sh.tmpl"
 ORACLE_DIR = TOOLS_ROOT / "oracles"
 SIGNATURES = ORACLE_DIR / "signatures.json"
+ENTRY_SOURCES = TOOLS_ROOT / "entry_sources.json"
 
 DOCKERFILE = """\
 # Oracle image for {entry_id}
@@ -96,12 +97,12 @@ def entry_dirs() -> list[Path]:
     return out
 
 
-def render(entry_id: str, oracle: str, image: str) -> str:
+def render(entry_id: str, oracle: str, image: str, upstream_path: str | None = None) -> str:
     body = oracle.rstrip("\n")
     template = TEMPLATE.read_text(encoding="utf-8")
     return (template
             .replace("{{ENTRY_ID}}", entry_id)
-            .replace("{{ORACLE_UPSTREAM_PATH}}", f"benchmark/{entry_id}/r.sh")
+            .replace("{{ORACLE_UPSTREAM_PATH}}", upstream_path or f"benchmark/{entry_id}/r.sh")
             .replace("{{ORACLE_SHA256}}", hashlib.sha256(oracle.encode()).hexdigest())
             .replace("{{CANDIDATE_NAME}}", "small.c")
             .replace("{{ORACLE_BODY}}", body)
@@ -131,6 +132,7 @@ def main() -> int:
         family_images[key.strip()] = value.strip()
 
     signatures = json.loads(SIGNATURES.read_text(encoding="utf-8")) if SIGNATURES.is_file() else {}
+    entry_sources = json.loads(ENTRY_SOURCES.read_text(encoding="utf-8")) if ENTRY_SOURCES.is_file() else {}
     entries = entry_dirs()
     if args.entry:
         wanted = set(args.entry)
@@ -141,8 +143,9 @@ def main() -> int:
     for entry_dir in entries:
         entry_id = entry_dir.name
         upstream_dir = UPSTREAM / entry_id
-        oracle_path = upstream_dir / "r.sh"
-        seed_path = upstream_dir / "small.c"
+        override = entry_sources.get(entry_id, {})
+        oracle_path = UPSTREAM / override["upstream_rsh"] if override.get("upstream_rsh") else upstream_dir / "r.sh"
+        seed_path = TOOLS_ROOT / override["seed"] if override.get("seed") else upstream_dir / "small.c"
         if not oracle_path.is_file() or not seed_path.is_file():
             print(f"[skip] {entry_id}: no upstream r.sh/small.c in {upstream_dir}")
             continue
@@ -155,7 +158,10 @@ def main() -> int:
         signature = signatures.get(entry_id)
         if parallel_path.is_file():
             oracle = parallel_path.read_text(encoding="utf-8")
-            if signature:
+            if override.get("oracle_source"):
+                scheduling = "parallel"
+                oracle_source = override["oracle_source"]
+            elif signature:
                 scheduling = "parallel+signature"
                 oracle_source = (
                     f"parallel-scheduled rewrite of benchmark/{entry_id}/r.sh with a "
@@ -181,7 +187,7 @@ def main() -> int:
 
         # 2. entry point
         script = entry_dir / "predict.sh"
-        script.write_text(render(entry_id, oracle, image), encoding="utf-8")
+        script.write_text(render(entry_id, oracle, image, override.get("upstream_path")), encoding="utf-8")
         script.chmod(0o755)
 
         # 3. metadata
@@ -197,12 +203,15 @@ def main() -> int:
             "canonical_sha256": sha256_file(script),
             "scheduling": scheduling,
             "source": oracle_source,
-            "upstream_path": f"benchmark/{entry_id}/r.sh",
+            "upstream_path": override.get("upstream_path", f"benchmark/{entry_id}/r.sh"),
             "upstream_sha256": sha256_file(oracle_path),
-            "upstream_note": "the upstream oracle script of this bug is the base; its independent "
-                             "compile stages are scheduled concurrently"
-                             + (", and a bug-specific diagnostic signature is additionally required"
-                                if signature else ""),
+            "upstream_note": override.get(
+                "upstream_note",
+                "the upstream oracle script of this bug is the base; its independent "
+                "compile stages are scheduled concurrently"
+                + (", and a bug-specific diagnostic signature is additionally required"
+                   if signature else ""),
+            ),
             "exit_codes": {
                 "0": "interesting: candidate still reproduces the defect",
                 "1": "rejected: candidate does not reproduce the defect",
@@ -217,13 +226,13 @@ def main() -> int:
             "directory": "input",
             "files": ["input/small.c"],
             "sha256": {"input/small.c": seed_sha},
-            "note": "the upstream seed program, byte for byte",
+            "note": override.get("input_note", "the upstream seed program, byte for byte"),
         }
-        metadata["source"] = {
+        metadata["source"] = override.get("source", {
             "repo": "https://github.com/XYZboom/perses",
             "path": f"benchmark/{entry_id}",
             "notes": "seed program and oracle imported from the upstream perses benchmark",
-        }
+        })
         family = args.compiler or entry_dir.parent.name
         metadata["image_build"] = {
             "dockerfile": f"docker/Dockerfile.toolchain-{family}",

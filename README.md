@@ -60,8 +60,9 @@ docs/                            design notes and measured numbers
 
 ## Producing an entry
 
-The oracle of an entry is **derived from the upstream Perses oracle of that bug
-with its independent compile stages scheduled concurrently**. Entries with an
+The oracle of an entry is **derived from the upstream oracle of that bug
+(Perses benchmark unless overridden in `entry_sources.json`) with its
+independent compile stages scheduled concurrently**. Entries with an
 observable compiler diagnostic additionally enforce a **bug-specific diagnostic
 signature** (`oracles/signatures.json`); the upstream script remains the base.
 The model implementation is the upstream `benchmark/gcc-59903-parallel/r.sh`;
