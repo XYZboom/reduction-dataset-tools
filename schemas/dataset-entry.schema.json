@@ -113,6 +113,17 @@
             "weak"
           ]
         },
+        "control_checks": {
+          "type": "array",
+          "description": "Bug-specific control conditions the oracle additionally enforces (for example, a compiler/configuration under which the candidate must still produce the reference output).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "control_evidence": {
+          "type": "string",
+          "description": "Why the control checks do not over-reject valid reductions (holdout evidence from reduced variants / upstream bug tracker)."
+        },
         "canonical": {
           "type": "string",
           "description": "Path of the canonical oracle script, relative to the entry directory."

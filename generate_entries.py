@@ -31,6 +31,7 @@ UPSTREAM = Path(os.environ["UPSTREAM_BENCHMARK"])
 TEMPLATE = TOOLS_ROOT / "templates" / "predict.sh.tmpl"
 ORACLE_DIR = TOOLS_ROOT / "oracles"
 SIGNATURES = ORACLE_DIR / "signatures.json"
+CONTROL_CHECKS = ORACLE_DIR / "control_checks.json"
 ENTRY_SOURCES = TOOLS_ROOT / "entry_sources.json"
 
 DOCKERFILE = """\
@@ -132,6 +133,7 @@ def main() -> int:
         family_images[key.strip()] = value.strip()
 
     signatures = json.loads(SIGNATURES.read_text(encoding="utf-8")) if SIGNATURES.is_file() else {}
+    controls = json.loads(CONTROL_CHECKS.read_text(encoding="utf-8")) if CONTROL_CHECKS.is_file() else {}
     entry_sources = json.loads(ENTRY_SOURCES.read_text(encoding="utf-8")) if ENTRY_SOURCES.is_file() else {}
     entries = entry_dirs()
     if args.entry:
@@ -156,16 +158,28 @@ def main() -> int:
         # upstream script is used verbatim, and the entry is marked as such.
         parallel_path = ORACLE_DIR / f"{entry_id}.oracle.sh"
         signature = signatures.get(entry_id)
+        control = controls.get(entry_id)
         if parallel_path.is_file():
             oracle = parallel_path.read_text(encoding="utf-8")
+            parts = []
+            if signature:
+                parts.append("signature")
+            if control:
+                parts.append("control")
             if override.get("oracle_source"):
-                scheduling = "parallel"
+                scheduling = "parallel" + ("+" + "+".join(parts) if parts else "")
                 oracle_source = override["oracle_source"]
-            elif signature:
-                scheduling = "parallel+signature"
+            elif parts:
+                scheduling = "parallel+" + "+".join(parts)
+                extra = []
+                if signature:
+                    extra.append("a bug-specific diagnostic signature")
+                if control:
+                    extra.append("bug-specific control checks")
                 oracle_source = (
-                    f"parallel-scheduled rewrite of benchmark/{entry_id}/r.sh with a "
-                    "bug-specific diagnostic signature (producer-side)"
+                    f"parallel-scheduled rewrite of benchmark/{entry_id}/r.sh with "
+                    + " and ".join(extra)
+                    + " (producer-side)"
                 )
             else:
                 scheduling = "parallel"
@@ -210,7 +224,9 @@ def main() -> int:
                 "the upstream oracle script of this bug is the base; its independent "
                 "compile stages are scheduled concurrently"
                 + (", and a bug-specific diagnostic signature is additionally required"
-                   if signature else ""),
+                   if signature else "")
+                + (", and bug-specific control checks are additionally required"
+                   if control else ""),
             ),
             "exit_codes": {
                 "0": "interesting: candidate still reproduces the defect",
@@ -222,6 +238,9 @@ def main() -> int:
         if signature:
             metadata["oracle"]["defect_signature"] = signature["defect_signature"]
             metadata["oracle"]["signature_tier"] = signature["signature_tier"]
+        if control:
+            metadata["oracle"]["control_checks"] = control["control_checks"]
+            metadata["oracle"]["control_evidence"] = control["evidence"]
         metadata["input"] = {
             "directory": "input",
             "files": ["input/small.c"],

@@ -191,6 +191,17 @@ check_bad_cc_wrong() {
     return 0
 }
 
+# control check (bug-specific): the defect is only present at -O2 and -O3
+# (LLVM PR 27137); a candidate that is already miscompiled at clang-3.6.0 -O1
+# is a different bug (e.g. LLVM PR 26350) and must be rejected.
+check_control_clang36_o1() {
+    local ref_file="$1"
+
+    timeout -s 9 $TIMEOUTCC clang-3.6.0 -m32 -O1 $CFLAG $CFILE >&/dev/null || return 1
+    (timeout -s 9 $TIMEOUTEXE ./t > out3.txt 2>&1) >&/dev/null || return 1
+    diff -q "$ref_file" out3.txt > /dev/null
+}
+
 # --- phase 1: the checks that do not depend on each other ---------------
 pids=()
 launch sanity_clang check_sanity_clang
@@ -243,6 +254,8 @@ for cc in "${BADCC3[@]}"; do
         pids+=("$LAST_PID")
     done
 done
+launch "control_clang-3.6.0--O1--m32" check_control_clang36_o1 "$REF"
+pids+=("$LAST_PID")
 wait_all "${pids[@]}"
 
 exit 0

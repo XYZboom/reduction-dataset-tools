@@ -1,0 +1,14 @@
+{
+  "clang-27137": {
+    "control_checks": [
+      "clang-3.6.0 -m32 -O1 must produce the reference output (the defect does not manifest at that configuration)"
+    ],
+    "evidence": "LLVM PR 27137 reports wrong code only at -O2 and -O3; all 15 reduced variants in LPR benchmark_suites/c/clang-27137 satisfy this control check, while the clang-26350 seed (LLVM PR 26350: wrong code from -O1) is rejected by it"
+  },
+  "gcc-70127": {
+    "control_checks": [
+      "gcc-4.9.0 -m64 -O3 must produce the reference output (the defect is specific to gcc-4.8.0/4.8.2)"
+    ],
+    "evidence": "all 15 reduced variants in LPR benchmark_suites/c/gcc-70127 satisfy this control check, while the gcc-66375 seed (also miscompiled by gcc-4.9.0 -O3) is rejected by it"
+  }
+}

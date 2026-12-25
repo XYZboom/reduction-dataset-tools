@@ -198,6 +198,16 @@ check_badcc3() {
         fi
 }
 
+# control check (bug-specific): the defect is specific to gcc-4.8.0/4.8.2;
+# a candidate that is already miscompiled by gcc-4.9.0 -O3 is a different bug
+# (e.g. gcc-66375) and must be rejected.
+check_control_gcc49_o3() {
+    local ref_file="$1"
+    timeout -s 9 $TIMEOUTCC gcc-4.9.0 -O3 -m64 $CFLAG $CFILE >&/dev/null || return 1
+    (timeout -s 9 $TIMEOUTEXE ./t > out3.txt 2>&1) >&/dev/null || return 1
+    diff -q "$ref_file" out3.txt > /dev/null
+}
+
 # --- orchestration ---
 # Phase 1: the checks that do not depend on each other
 #   (sanity compile of clang-7.1.0, sanity compile of gcc-7.1.0,
@@ -236,6 +246,8 @@ pids=()
 REF_FILE="$GOOD_DIR/out0.txt"
 pids=()
 launch badcc3_gcc-4.8.0--O3_-m64 check_badcc3 "$REF_FILE" "gcc-4.8.0 -O3" "-m64"
+pids+=($LAST_PID)
+launch control_gcc-4.9.0--O3_-m64 check_control_gcc49_o3 "$REF_FILE"
 pids+=($LAST_PID)
 wait_all "${pids[@]}"
 
