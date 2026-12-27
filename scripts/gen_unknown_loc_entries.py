@@ -43,14 +43,14 @@ MAP = [
 ]
 
 FAMILY_IMAGE = {
-    "gcc": "program-reduction/toolchain-unknown-c:latest",
-    "clang": "program-reduction/toolchain-unknown-c:latest",
-    "rust": "program-reduction/toolchain-unknown-rust:latest",
-    "javac": "program-reduction/toolchain-unknown-java:latest",
-    "ecj": "program-reduction/toolchain-unknown-java:latest",
-    "checkerframework": "program-reduction/toolchain-unknown-java:latest",
-    "kotlin": "program-reduction/toolchain-unknown-java:latest",
-    "go": "program-reduction/toolchain-unknown-go:latest",
+    "gcc": "program-reduction/toolchain-c-cpp:latest",
+    "clang": "program-reduction/toolchain-c-cpp:latest",
+    "rust": "program-reduction/toolchain-rustc-compilers:latest",
+    "javac": "program-reduction/toolchain-jvm-compilers:latest",
+    "ecj": "program-reduction/toolchain-jvm-compilers:latest",
+    "checkerframework": "program-reduction/toolchain-jvm-compilers:latest",
+    "kotlin": "program-reduction/toolchain-jvm-compilers:latest",
+    "go": "program-reduction/toolchain-go:latest",
 }
 OLD_GCC_IMAGE = "program-reduction/toolchain-gcc:latest"
 OLD_GCC_CANDIDATES = {"gcc-pr55993-ii", "gcc-pr58569-ii", "gcc-pr71848-ii"}
