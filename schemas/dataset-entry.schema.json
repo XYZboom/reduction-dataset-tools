@@ -56,7 +56,9 @@
         "miscompilation",
         "wrong-result",
         "crash",
-        "hang"
+        "hang",
+        "diagnostic",
+        "reject-valid"
       ]
     },
     "image": {

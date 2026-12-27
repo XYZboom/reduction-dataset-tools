@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Generate dataset entries for the verified unknown-location bug candidates.
+
+Reads ~/Data/program-reduction-paper-data/unknown_loc_bench (verify/ + matrix.csv),
+writes datasets/<compiler>/<entry_id>/ {input/<seed>, predict.sh, metadata.json}
+into DATASET_ROOT.
+
+Usage: DATASET_ROOT=~/Code/program-reduction-dataset python3 scripts/gen_unknown_loc_entries.py
+"""
+from __future__ import annotations
+
+import csv, hashlib, json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent.parent
+DATASET = Path(os.environ["DATASET_ROOT"])
+BENCH = Path(os.environ.get("UNKNOWN_LOC_BENCH",
+                            os.path.expanduser("~/Data/program-reduction-paper-data/unknown_loc_bench")))
+TEMPLATE = (TOOLS / "templates" / "predict.sh.tmpl").read_text()
+
+# candidates whose seed needs more than one file (driver copies one file) -> handled separately
+MULTI_FILE = {"rust#144271", "go#83372", "checkerframework#7652", "checkerframework#193"}
+# rows already present in the dataset
+EXISTING = {"gcc-59903", "gcc-60116", "gcc-61383", "clang-22382", "clang-22704", "clang-23353"}
+
+MAP = [
+    ("$HOME/.cr/java/CheckerFramework", "/opt/cf"),
+    ("${HOME}/.cr/java/CheckerFramework", "/opt/cf"),
+    ("/home/xyzboom/.cr/java/CheckerFramework", "/opt/cf"),
+    ("$HOME/.cr/kotlin/Official", "/opt/kotlin"),
+    ("${HOME}/.cr/kotlin/Official", "/opt/kotlin"),
+    ("/home/xyzboom/.cr/kotlin/Official", "/opt/kotlin"),
+    ("$HOME/.cache/llvm-toolchains", "/opt/llvm"),
+    ("/home/xyzboom/.cache/llvm-toolchains", "/opt/llvm"),
+    ("/home/xyzboom/Programs/jdk8u40b25/java-se-8u40-ri", "/opt/jdk/jdk8u40b25"),
+    ("/home/xyzboom/Programs/jdk17_b13", "/opt/jdk/jdk17_b13"),
+    ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-21.0.13.1+2", "/opt/jdk/jdk-21.0.13.1+2"),
+    ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-24.0.2+12", "/opt/jdk/jdk-24.0.2+12"),
+    ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-11.0.33.1+1", "/opt/jdk/jdk-11.0.33.1+1"),
+    ("/tmp/ecj", "/opt/ecj"),
+    ("/tmp/go-d695060f5be23f2dd86d21d861a292dc2d183cab", "/opt/go/go1.28-devel-d695"),
+]
+
+FAMILY_IMAGE = {
+    "gcc": "program-reduction/toolchain-unknown-c:latest",
+    "clang": "program-reduction/toolchain-unknown-c:latest",
+    "rust": "program-reduction/toolchain-unknown-rust:latest",
+    "javac": "program-reduction/toolchain-unknown-java:latest",
+    "ecj": "program-reduction/toolchain-unknown-java:latest",
+    "checkerframework": "program-reduction/toolchain-unknown-java:latest",
+    "kotlin": "program-reduction/toolchain-unknown-java:latest",
+    "go": "program-reduction/toolchain-unknown-go:latest",
+}
+OLD_GCC_IMAGE = "program-reduction/toolchain-gcc:latest"
+OLD_GCC_CANDIDATES = {"gcc-pr55993-ii", "gcc-pr58569-ii", "gcc-pr71848-ii"}
+
+DEFECT = {"compile-crash": "compiler-ice", "compile-hang": "hang", "exec-crash": "crash",
+          "wrong-code": "wrong-result", "diagnostic": "diagnostic", "reject-valid": "reject-valid"}
+LANG = {"gcc": "c", "clang": "c", "rust": "rust", "javac": "java", "ecj": "java",
+        "checkerframework": "java", "kotlin": "kotlin", "go": "go"}
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def rewrite(txt: str) -> str:
+    txt = txt.replace("$SCRIPT_DIR/javac8u20.jar", "/opt/aux/javac8u20.jar")
+    txt = txt.replace("$SCRIPT_DIR/ecj.jar", "/opt/aux/ecj.jar")
+    for a, b in MAP:
+        txt = txt.replace(a, b)
+    txt = txt.replace("env GOTOOLCHAIN=go1.24.0 /tmp/go/bin/go", "env GOTOOLCHAIN=local /opt/go/go1.24.0/bin/go")
+    txt = txt.replace("env GOTOOLCHAIN=go1.26.0 /tmp/go/bin/go", "env GOTOOLCHAIN=local /opt/go/go1.26.0/bin/go")
+    txt = txt.replace("env GOTOOLCHAIN=go1.27.1 /tmp/go/bin/go", "env GOTOOLCHAIN=local /opt/go/go1.27.1/bin/go")
+    txt = txt.replace("GOTOOLCHAIN=go1.26.0 timeout 45 /tmp/go/bin/go", "GOTOOLCHAIN=local timeout 45 /opt/go/go1.26.0/bin/go")
+    txt = txt.replace("GOTOOLCHAIN=go1.26.0 timeout 60 /tmp/go/bin/go", "GOTOOLCHAIN=local timeout 60 /opt/go/go1.26.0/bin/go")
+    txt = txt.replace("/tmp/go/bin/go", "/opt/go/go1.22.5/bin/go")
+    txt = txt.replace("/tmp/go1275/bin/go", "/opt/go/go1.27.5/bin/go")
+    for v in ("1.24.0", "1.26.0", "1.27.1", "1.27.5"):
+        txt = txt.replace(f"GOTOOLCHAIN=go{v} /opt/go/go1.22.5/bin/go", f"GOTOOLCHAIN=local /opt/go/go{v}/bin/go")
+        txt = txt.replace(f"GOTOOLCHAIN=go{v} /opt/go/go1.27.5/bin/go", f"GOTOOLCHAIN=local /opt/go/go{v}/bin/go")
+    return txt
+
+
+def entry_id(comp, cand):
+    m = re.search(r"(\d+)", cand)
+    return f"{comp}-{m.group(1)}"
+
+
+def render(entry_id_str, oracle, image, upstream_path, cand_name):
+    tpl = TEMPLATE.replace("  bash r.sh\n", "  bash r.sh {{CANDIDATE_NAME}}\n")
+    return (tpl.replace("{{ENTRY_ID}}", entry_id_str)
+               .replace("{{ORACLE_UPSTREAM_PATH}}", upstream_path)
+               .replace("{{ORACLE_SHA256}}", hashlib.sha256(oracle.encode()).hexdigest())
+               .replace("{{CANDIDATE_NAME}}", cand_name)
+               .replace("{{ORACLE_BODY}}", oracle.rstrip("\n"))
+               .replace("{{IMAGE}}", image))
+
+
+def main():
+    rows = list(csv.DictReader((BENCH / "matrix.csv").open()))
+    seen = set()
+    made = []
+    for r in rows:
+        comp, cls, cand = r["compiler"], r["class"], r["candidate"]
+        if cand in seen:
+            continue
+        vfile = BENCH / "verify" / cand / "verification.json"
+        if not vfile.exists():
+            continue
+        v = json.loads(vfile.read_text())
+        if v.get("status") != "verified" or v.get("class") != cls:
+            continue
+        if cand in seen:
+            continue
+        seen.add(cand)
+        if cand in EXISTING or cand in MULTI_FILE:
+            continue
+
+        comp_dir = {"GCC": "gcc", "Clang": "clang", "Rust": "rust", "javac": "javac",
+                    "ECJ": "ecj", "CheckerFramework": "checkerframework",
+                    "Go": "go", "Kotlin": "kotlin"}.get(comp, comp.lower())
+        eid = entry_id(comp_dir, cand)
+        fam = comp_dir
+        image = OLD_GCC_IMAGE if cand in OLD_GCC_CANDIDATES else FAMILY_IMAGE[fam]
+
+        # oracle source
+        oracle_src = None
+        for p in (v.get("oracle") or "", f"verify/{cand}/r.sh", f"checkers/{cand}/r.sh"):
+            if p and (BENCH / p).exists():
+                oracle_src = BENCH / p
+                break
+        if oracle_src is None:
+            print("NO ORACLE", cand); continue
+        oracle = rewrite(oracle_src.read_text())
+        # checkers/*.r.sh only read CFILE; let them take the candidate as $1
+        oracle = re.sub(r"CFILE=\$\{CFILE:-(\$ROOT/seeds/[^}]+)\}", r"CFILE=${1:-${CFILE:-\1}}", oracle)
+
+        # seed
+        seed_rel = v.get("seed_file")
+        seed_path = BENCH / seed_rel
+        if not seed_path.is_file():
+            print("NO SEED", cand); continue
+        ext = seed_path.suffix
+        cand_name = "seed" + ext
+
+        dest = DATASET / "datasets" / comp_dir / eid
+        if dest.exists():
+            shutil.rmtree(dest)
+        (dest / "input").mkdir(parents=True)
+        shutil.copy2(seed_path, dest / "input" / cand_name)
+
+        pred = render(eid, oracle, image, r["url"], cand_name)
+        (dest / "predict.sh").write_text(pred)
+        (dest / "predict.sh").chmod(0o755)
+
+        image_id = subprocess.run(["docker", "image", "inspect", image, "--format", "{{.Id}}"],
+                                  capture_output=True, text=True).stdout.strip()
+        meta = {
+            "entry_id": eid,
+            "compiler": comp_dir,
+            "bug_id": re.search(r"\d+", cand).group(0),
+            "language": LANG[fam],
+            "defect_class": DEFECT[cls],
+            "image": image,
+            "image_id": image_id,
+            "image_build": {
+                "dockerfile": f"docker/Dockerfile.toolchain-{'gcc' if cand in OLD_GCC_CANDIDATES else 'unknown-' + ('c' if fam in ('gcc', 'clang') else 'java' if fam in ('javac', 'ecj', 'checkerframework', 'kotlin') else fam)}",
+                "base_image": "runtime:14.04" if cand in OLD_GCC_CANDIDATES else "ubuntu:24.04",
+                "build_script": "docker/build-all.sh",
+                "note": "shared toolchain image; entries with the same environment use it directly",
+            },
+            "source": {
+                "repo": r["url"].rsplit("/", 1)[0] if "/issues/" in r["url"] or "/bugzilla" in r["url"] or "youtrack" in r["url"] else r["url"],
+                "path": cand,
+                "notes": f"bug report {r['url']}; reproducer extracted from the report, verified with {v.get('compiler_version')}",
+            },
+            "entry_point": "predict.sh",
+            "input": {
+                "directory": "input",
+                "files": [f"input/{cand_name}"],
+                "primary": f"input/{cand_name}",
+                "sha256": {f"input/{cand_name}": sha256_file(dest / "input" / cand_name)},
+                "note": "the bug-triggering reproducer from the bug report",
+            },
+            "scripts": {
+                "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
+            },
+            "oracle": {
+                "canonical": "predict.sh",
+                "canonical_sha256": sha256_file(dest / "predict.sh"),
+                "scheduling": "strict",
+                "source": f"bug-specific strict oracle for {cand} (producer-side)",
+                "upstream_path": cand,
+                "upstream_note": v.get("notes", ""),
+                "exit_codes": {
+                    "0": "interesting: candidate still reproduces this defect",
+                    "1": "rejected: candidate does not reproduce this defect (or reproduces a different one)",
+                    "125": "infrastructure failure: harness or container problem",
+                },
+                "defect_class": cls,
+                "observed": v.get("observed", ""),
+                "variants": [],
+            },
+            "files": {
+                "predict.sh": sha256_file(dest / "predict.sh"),
+                f"input/{cand_name}": sha256_file(dest / "input" / cand_name),
+            },
+        }
+        (dest / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
+        made.append((comp_dir, eid, cand))
+        print("OK", comp_dir, eid, cand, flush=True)
+    print("generated", len(made))
+
+
+if __name__ == "__main__":
+    main()

@@ -47,9 +47,11 @@ def validate_entry(entry_dir: Path) -> list[str]:
         if not (entry_dir / rel).is_file():
             problems.append(f"{entry_dir.name}: missing required file '{rel}'")
 
-    # The seed program of the entry, as its family names it.
+    # The seed program of the entry, as its family names it (or the entry's
+    # declared primary input for families whose seed names vary).
     compiler = metadata.get("compiler", "")
-    seed_rel = SEED_FILES.get(compiler, "input/small.c")
+    seed_rel = (metadata.get("input", {}).get("primary")
+                or SEED_FILES.get(compiler, "input/small.c"))
     if not (entry_dir / seed_rel).is_file():
         problems.append(f"{entry_dir.name}: missing required file '{seed_rel}'")
 
