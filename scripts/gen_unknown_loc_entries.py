@@ -34,6 +34,7 @@ MAP = [
     ("/home/xyzboom/.cache/llvm-toolchains", "/opt/llvm"),
     ("/home/xyzboom/Programs/jdk8u40b25/java-se-8u40-ri", "/opt/jdk/jdk8u40b25"),
     ("/home/xyzboom/Programs/jdk17_b13", "/opt/jdk/jdk17_b13"),
+    ("/home/xyzboom/Programs/jdk9_0_4_b11", "/opt/jdk/jdk9_0_4_b11"),
     ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-21.0.13.1+2", "/opt/jdk/jdk-21.0.13.1+2"),
     ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-24.0.2+12", "/opt/jdk/jdk-24.0.2+12"),
     ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-11.0.33.1+1", "/opt/jdk/jdk-11.0.33.1+1"),
@@ -80,7 +81,7 @@ def rewrite(txt: str) -> str:
     txt = txt.replace("GOTOOLCHAIN=go1.26.0 timeout 60 /tmp/go/bin/go", "GOTOOLCHAIN=local timeout 60 /opt/go/go1.26.0/bin/go")
     txt = txt.replace("/tmp/go/bin/go", "/opt/go/go1.22.5/bin/go")
     txt = txt.replace("/tmp/go1275/bin/go", "/opt/go/go1.27.5/bin/go")
-    for v in ("1.24.0", "1.26.0", "1.27.1", "1.27.5"):
+    for v in ("1.24.0", "1.26.0", "1.27.1", "1.27.5", "1.27rc1"):
         txt = txt.replace(f"GOTOOLCHAIN=go{v} /opt/go/go1.22.5/bin/go", f"GOTOOLCHAIN=local /opt/go/go{v}/bin/go")
         txt = txt.replace(f"GOTOOLCHAIN=go{v} /opt/go/go1.27.5/bin/go", f"GOTOOLCHAIN=local /opt/go/go{v}/bin/go")
     return txt
