@@ -40,8 +40,11 @@ def entry_dirs() -> list[Path]:
 
 
 def seed_of(entry_dir: Path) -> Path | None:
-    """The seed file of the entry, as its metadata names it."""
+    """The primary seed file of the entry, as its metadata names it."""
     meta = json.loads((entry_dir / "metadata.json").read_text(encoding="utf-8"))
+    primary = meta.get("input", {}).get("primary")
+    if primary:
+        return entry_dir / primary
     files = meta.get("input", {}).get("files", [])
     if not files:
         return None

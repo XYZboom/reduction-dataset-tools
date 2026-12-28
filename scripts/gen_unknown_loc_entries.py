@@ -20,7 +20,7 @@ TEMPLATE = (TOOLS / "templates" / "predict.sh.tmpl").read_text()
 MATRIX = Path(os.environ.get("UNKNOWN_LOC_MATRIX", str(BENCH / "matrix.csv")))
 ONLY_CANDIDATES = {x for x in os.environ.get("ONLY_CANDIDATES", "").split(",") if x}
 
-# candidates whose seed needs more than one file (driver copies one file) -> handled separately
+# candidates whose seed needs more than one file but which carry no seed_files list
 MULTI_FILE = {"rust#144271", "go#83372", "checkerframework#7652", "checkerframework#193"}
 # rows already present in the dataset
 EXISTING = {"gcc-59903", "gcc-60116", "gcc-61383", "clang-22382", "clang-22704", "clang-23353"}
@@ -95,13 +95,18 @@ def entry_id(comp, cand):
 
 
 def render(entry_id_str, oracle, image, upstream_path, cand_name):
-    tpl = TEMPLATE.replace("  bash r.sh\n", "  bash r.sh {{CANDIDATE_NAME}}\n")
+    tpl = TEMPLATE
     return (tpl.replace("{{ENTRY_ID}}", entry_id_str)
                .replace("{{ORACLE_UPSTREAM_PATH}}", upstream_path)
                .replace("{{ORACLE_SHA256}}", hashlib.sha256(oracle.encode()).hexdigest())
                .replace("{{CANDIDATE_NAME}}", cand_name)
                .replace("{{ORACLE_BODY}}", oracle.rstrip("\n"))
                .replace("{{IMAGE}}", image))
+
+
+def oracle_accepts_directory(oracle: str) -> bool:
+    """Whether the oracle's $1 accepts a directory (a project candidate)."""
+    return bool(re.search(r'\[\s+-d\s+"\$(?:1|arg|input|src|cand|file|f)"\s+\]', oracle))
 
 
 def main():
@@ -123,8 +128,10 @@ def main():
         if cand in seen:
             continue
         seen.add(cand)
-        if cand in EXISTING or cand in MULTI_FILE:
+        if cand in EXISTING:
             continue
+        if cand in MULTI_FILE and not v.get("seed_files"):
+            print("SKIP multi-file without seed_files", cand); continue
 
         comp_dir = {"GCC": "gcc", "Clang": "clang", "Rust": "rust", "javac": "javac",
                     "ECJ": "ecj", "CheckerFramework": "checkerframework",
@@ -145,21 +152,78 @@ def main():
         # checkers/*.r.sh only read CFILE; let them take the candidate as $1
         oracle = re.sub(r"CFILE=\$\{CFILE:-(\$ROOT/seeds/[^}]+)\}", r"CFILE=${1:-${CFILE:-\1}}", oracle)
 
-        # seed
+        # seed: either the legacy single seed_file or a multi-file seed_files
+        # list (all paths relative to BENCH).  Multi-file relative paths are
+        # kept relative to the candidate directory (verify/<candidate>/), so
+        # oracles that reference $HERE/seed/... keep working.
         seed_rel = v.get("seed_file")
-        seed_path = BENCH / seed_rel
-        if not seed_path.is_file():
+        seed_path = BENCH / seed_rel if seed_rel else None
+        if seed_path is None or not seed_path.is_file():
             print("NO SEED", cand); continue
-        ext = seed_path.suffix
-        cand_name = "seed" + ext
+
+        seed_files_rel = v.get("seed_files")
+        multi_file = bool(seed_files_rel)
+        if multi_file:
+            candidate_root = BENCH / "verify" / cand
+            seed_paths = []
+            for item in seed_files_rel:
+                p = BENCH / item
+                if not p.exists():
+                    print("MISSING SEED FILE", cand, item); seed_paths = []; break
+                if p.is_dir():
+                    seed_paths.extend(sorted(q for q in p.rglob("*") if q.is_file()))
+                else:
+                    seed_paths.append(p)
+            if not seed_paths:
+                continue
+            if seed_path not in seed_paths:
+                seed_paths.append(seed_path)
+                seed_paths.sort()
+            try:
+                seed_root = candidate_root
+                if not all(str(p).startswith(str(seed_root) + os.sep) or p == seed_root
+                           for p in seed_paths):
+                    seed_root = Path(os.path.commonpath([str(p.parent) for p in seed_paths]))
+            except ValueError:
+                seed_root = Path(os.path.commonpath([str(p.parent) for p in seed_paths]))
+            primary_rel = seed_path.relative_to(seed_root).as_posix()
+        else:
+            ext = seed_path.suffix
+            primary_rel = "seed" + ext
 
         dest = DATASET / "datasets" / comp_dir / eid
         if dest.exists():
             shutil.rmtree(dest)
         (dest / "input").mkdir(parents=True)
-        shutil.copy2(seed_path, dest / "input" / cand_name)
+        if multi_file:
+            for p in seed_paths:
+                target = dest / "input" / p.relative_to(seed_root)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, target)
+        else:
+            shutil.copy2(seed_path, dest / "input" / primary_rel)
 
-        pred = render(eid, oracle, image, r["url"], cand_name)
+        # If the oracle accepts a directory as its first argument, pass the
+        # primary's directory (the project root inside the workdir); otherwise
+        # pass the primary file itself.
+        oracle_arg = primary_rel
+        if oracle_accepts_directory(oracle):
+            parent = Path(primary_rel).parent.as_posix()
+            oracle_arg = parent if parent and parent != "." else "."
+
+        input_files = sorted(p.relative_to(dest).as_posix()
+                             for p in (dest / "input").rglob("*") if p.is_file())
+        primary_meta = f"input/{primary_rel}"
+        if primary_meta in input_files:
+            input_files.remove(primary_meta)
+            input_files.insert(0, primary_meta)
+        input_sha = {rel: sha256_file(dest / rel) for rel in input_files}
+        note = ("the bug-triggering reproducer from the bug report" if not multi_file
+                else "the multi-file bug-triggering reproducer project from the bug report; "
+                     "input.primary names the file a candidate replaces, the other input "
+                     "files are its support siblings")
+
+        pred = render(eid, oracle, image, r["url"], oracle_arg)
         (dest / "predict.sh").write_text(pred)
         (dest / "predict.sh").chmod(0o755)
 
@@ -187,10 +251,10 @@ def main():
             "entry_point": "predict.sh",
             "input": {
                 "directory": "input",
-                "files": [f"input/{cand_name}"],
-                "primary": f"input/{cand_name}",
-                "sha256": {f"input/{cand_name}": sha256_file(dest / "input" / cand_name)},
-                "note": "the bug-triggering reproducer from the bug report",
+                "files": input_files,
+                "primary": primary_meta,
+                "sha256": input_sha,
+                "note": note,
             },
             "scripts": {
                 "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
@@ -213,7 +277,7 @@ def main():
             },
             "files": {
                 "predict.sh": sha256_file(dest / "predict.sh"),
-                f"input/{cand_name}": sha256_file(dest / "input" / cand_name),
+                **input_sha,
             },
         }
         (dest / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")

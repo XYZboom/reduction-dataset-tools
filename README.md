@@ -103,6 +103,33 @@ each of them: the seed file has another name (`mutant.rs`, `input.xml`), the
 upstream directory is elsewhere (`benchmark/xml/<entry-id>` for the XML ones),
 and the XML oracles read `$XML_JAR_DIR` from the environment of the container.
 
+## Multi-file entries
+
+An entry whose seed is a project rather than one source file keeps the whole
+project under `input/`.  `metadata.json` lists every input file and names the
+file a candidate replaces:
+
+```json
+"input": {
+  "directory": "input",
+  "files": ["input/seed/main.go", "input/seed/go.mod", "input/seed/p/p.go"],
+  "primary": "input/seed/main.go",
+  "sha256": { "...": "..." }
+}
+```
+
+`predict.sh` copies the complete `input/` tree into the container work directory
+for every candidate, then replaces the primary path with the candidate file (or
+overlays a candidate directory).  Thus the oracle runs in a directory containing
+all seed files.  For a multi-file entry, `./predict.sh <directory>` treats that
+directory as one candidate project (a single-file entry keeps the batch
+behaviour: every file in the directory is a candidate).
+
+`scripts/gen_unknown_loc_entries.py` accepts the `seed_files` list already used
+by some `verification.json` files (with `seed_file` as the primary).  Paths are
+preserved relative to `verify/<candidate>/`, and `input.files` / `input.primary`
+are generated from them.
+
 ## Environment
 
 ```bash

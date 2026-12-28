@@ -120,7 +120,8 @@ program-reduction-dataset/
   "input": {
     "directory": "input",
     "files": ["input/small.c"],
-    "note": "the program(s) to be reduced; predict.sh judges a candidate against these"
+    "primary": "input/small.c",
+    "note": "the program(s) to be reduced; predict.sh judges a candidate against these. Multi-file entries list every input file and name the candidate-replaceable file in primary"
   },
   "scripts": {
     "predict.sh": "the single entry point: judges a candidate and exits 0 (still reproduces) or 1 (rejected)",
@@ -223,7 +224,7 @@ datasets/<compiler>/<bug-id>/
 ├── docker-up.sh           # 预启动容器池 (可选)
 ├── docker-down.sh         # 停止容器池 (可选)
 ├── input/
-│   └── small.c            # 种子程序 (必需)
+│   └── small.c            # 种子程序 (必需；多文件条目可含多个文件/目录，primary 指定候选替换的主文件)
 └── oracle/
     └── r_parallel-equivalence-report.json  # 等价性报告 (可选)
 ```

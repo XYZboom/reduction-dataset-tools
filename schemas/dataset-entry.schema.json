@@ -95,6 +95,37 @@
         }
       }
     },
+    "entry_point": {
+      "type": "string"
+    },
+    "input": {
+      "type": "object",
+      "description": "Seed input layout. Multi-file entries list every input file and name the candidate-replaceable file in primary.",
+      "additionalProperties": false,
+      "properties": {
+        "directory": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "primary": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
     "oracle": {
       "type": "object",
       "description": "Oracle contract of this entry.",

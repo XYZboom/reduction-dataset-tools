@@ -54,6 +54,9 @@ def validate_entry(entry_dir: Path) -> list[str]:
                 or SEED_FILES.get(compiler, "input/small.c"))
     if not (entry_dir / seed_rel).is_file():
         problems.append(f"{entry_dir.name}: missing required file '{seed_rel}'")
+    for rel in metadata.get("input", {}).get("files", []):
+        if not (entry_dir / rel).is_file():
+            problems.append(f"{entry_dir.name}: missing declared input file '{rel}'")
 
     if metadata.get("compiler") and entry_dir.parent.name != metadata["compiler"]:
         problems.append(
