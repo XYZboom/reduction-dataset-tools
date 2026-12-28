@@ -106,7 +106,7 @@ def render(entry_id_str, oracle, image, upstream_path, cand_name):
 
 def oracle_accepts_directory(oracle: str) -> bool:
     """Whether the oracle's $1 accepts a directory (a project candidate)."""
-    return bool(re.search(r'\[\s+-d\s+"\$(?:1|arg|input|src|cand|file|f)"\s+\]', oracle))
+    return bool(re.search(r'\[\s+-d\s+"\$(?:1|arg|input|src|cand|file|f|seed)"\s+\]', oracle))
 
 
 def main():
@@ -158,10 +158,10 @@ def main():
         # oracles that reference $HERE/seed/... keep working.
         seed_rel = v.get("seed_file")
         seed_path = BENCH / seed_rel if seed_rel else None
-        if seed_path is None or not seed_path.is_file():
+        seed_files_rel = v.get("seed_files")
+        if seed_path is None or (not seed_path.is_file() and not (seed_path.is_dir() and seed_files_rel)):
             print("NO SEED", cand); continue
 
-        seed_files_rel = v.get("seed_files")
         multi_file = bool(seed_files_rel)
         if multi_file:
             candidate_root = BENCH / "verify" / cand
