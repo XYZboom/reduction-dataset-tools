@@ -17,6 +17,8 @@ DATASET = Path(os.environ["DATASET_ROOT"])
 BENCH = Path(os.environ.get("UNKNOWN_LOC_BENCH",
                             os.path.expanduser("~/Data/program-reduction-paper-data/unknown_loc_bench")))
 TEMPLATE = (TOOLS / "templates" / "predict.sh.tmpl").read_text()
+MATRIX = Path(os.environ.get("UNKNOWN_LOC_MATRIX", str(BENCH / "matrix.csv")))
+ONLY_CANDIDATES = {x for x in os.environ.get("ONLY_CANDIDATES", "").split(",") if x}
 
 # candidates whose seed needs more than one file (driver copies one file) -> handled separately
 MULTI_FILE = {"rust#144271", "go#83372", "checkerframework#7652", "checkerframework#193"}
@@ -103,11 +105,13 @@ def render(entry_id_str, oracle, image, upstream_path, cand_name):
 
 
 def main():
-    rows = list(csv.DictReader((BENCH / "matrix.csv").open()))
+    rows = list(csv.DictReader(MATRIX.open()))
     seen = set()
     made = []
     for r in rows:
         comp, cls, cand = r["compiler"], r["class"], r["candidate"]
+        if ONLY_CANDIDATES and cand not in ONLY_CANDIDATES:
+            continue
         if cand in seen:
             continue
         vfile = BENCH / "verify" / cand / "verification.json"
