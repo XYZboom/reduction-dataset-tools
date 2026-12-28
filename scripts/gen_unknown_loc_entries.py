@@ -282,6 +282,18 @@ def main():
                 **input_sha,
             },
         }
+        rt = v.get("reduction_targets")
+        if rt:
+            tlist = []
+            for item in rt:
+                p = BENCH / item
+                try:
+                    rel = p.relative_to(seed_root).as_posix()
+                except Exception:
+                    print("BAD REDUCTION TARGET", cand, item); continue
+                if ("input/" + rel) in input_sha:
+                    tlist.append("input/" + rel)
+            meta["input"]["reduction_targets"] = tlist
         (dest / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
         made.append((comp_dir, eid, cand))
         print("OK", comp_dir, eid, cand, flush=True)
