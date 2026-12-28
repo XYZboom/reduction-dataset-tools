@@ -138,7 +138,7 @@ def main():
                     "Go": "go", "Kotlin": "kotlin"}.get(comp, comp.lower())
         eid = entry_id(comp_dir, cand)
         fam = comp_dir
-        image = OLD_GCC_IMAGE if cand in OLD_GCC_CANDIDATES else FAMILY_IMAGE[fam]
+        image = v.get("image") or (OLD_GCC_IMAGE if cand in OLD_GCC_CANDIDATES else FAMILY_IMAGE[fam])
 
         # oracle source
         oracle_src = None
@@ -233,12 +233,13 @@ def main():
             "entry_id": eid,
             "compiler": comp_dir,
             "bug_id": re.search(r"\d+", cand).group(0),
-            "language": LANG[fam],
+            "language": v.get("language") or LANG[fam],
+            "source_language": v.get("source_language") or v.get("language") or LANG[fam],
             "defect_class": DEFECT[cls],
             "image": image,
             "image_id": image_id,
             "image_build": {
-                "dockerfile": f"docker/Dockerfile.toolchain-{'gcc' if cand in OLD_GCC_CANDIDATES else 'unknown-' + ('c' if fam in ('gcc', 'clang') else 'java' if fam in ('javac', 'ecj', 'checkerframework', 'kotlin') else fam)}",
+                "dockerfile": f"docker/Dockerfile.toolchain-{'gcc' if cand in OLD_GCC_CANDIDATES else 'c-cpp' if fam in ('gcc', 'clang') else 'jvm-compilers' if fam in ('javac', 'ecj', 'checkerframework', 'kotlin') else 'rustc-compilers' if fam == 'rust' else fam}",
                 "base_image": "runtime:14.04" if cand in OLD_GCC_CANDIDATES else "ubuntu:24.04",
                 "build_script": "docker/build-all.sh",
                 "note": "shared toolchain image; entries with the same environment use it directly",
@@ -273,6 +274,7 @@ def main():
                 },
                 "defect_class": cls,
                 "observed": v.get("observed", ""),
+                "hang_stack": v.get("hang_stack", ""),
                 "variants": [],
             },
             "files": {
