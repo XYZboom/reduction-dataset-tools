@@ -36,6 +36,7 @@ MAP = [
     ("/home/xyzboom/.cache/llvm-toolchains", "/opt/llvm"),
     ("/home/xyzboom/Programs/jdk8u40b25/java-se-8u40-ri", "/opt/jdk/jdk8u40b25"),
     ("/home/xyzboom/Programs/jdk17_b13", "/opt/jdk/jdk17_b13"),
+    ("/home/xyzboom/Programs/jdk11_b0", "/opt/jdk/jdk-11.0.33.1+1"),
     ("/home/xyzboom/Programs/jdk9_0_4_b11", "/opt/jdk/jdk9_0_4_b11"),
     ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-21.0.13.1+2", "/opt/jdk/jdk-21.0.13.1+2"),
     ("/home/xyzboom/Data/XLintEvalTools/jdk-toolchains/jdk-24.0.2+12", "/opt/jdk/jdk-24.0.2+12"),
@@ -90,7 +91,8 @@ def rewrite(txt: str) -> str:
 
 
 def entry_id(comp, cand):
-    m = re.search(r"(\d+)", cand)
+    part = cand.split("#", 1)[1] if "#" in cand else cand
+    m = re.search(r"(\d+)", part)
     return f"{comp}-{m.group(1)}"
 
 
@@ -106,7 +108,7 @@ def render(entry_id_str, oracle, image, upstream_path, cand_name):
 
 def oracle_accepts_directory(oracle: str) -> bool:
     """Whether the oracle's $1 accepts a directory (a project candidate)."""
-    return bool(re.search(r'\[\s+-d\s+"\$(?:1|arg|input|src|cand|file|f|seed)"\s+\]', oracle))
+    return bool(re.search(r'\[\s+(?:!\s+)?-d\s+"\$(?:1|arg|input|src|cand|file|f|seed)"\s+\]', oracle))
 
 
 def main():
@@ -208,8 +210,11 @@ def main():
         # pass the primary file itself.
         oracle_arg = primary_rel
         if oracle_accepts_directory(oracle):
-            parent = Path(primary_rel).parent.as_posix()
-            oracle_arg = parent if parent and parent != "." else "."
+            if multi_file:
+                oracle_arg = primary_rel.split("/", 1)[0] if "/" in primary_rel else "."
+            else:
+                parent = Path(primary_rel).parent.as_posix()
+                oracle_arg = parent if parent and parent != "." else "."
 
         input_files = sorted(p.relative_to(dest).as_posix()
                              for p in (dest / "input").rglob("*") if p.is_file())
