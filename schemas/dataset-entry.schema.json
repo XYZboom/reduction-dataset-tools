@@ -123,7 +123,7 @@
         },
         "reduction_targets": {
           "type": "array",
-          "description": "All files subject to reduction: one entry for a single-file candidate, or multiple joint reduction targets. All other input files are listed in source_dependency_files.",
+          "description": "Source files of the entry language subject to reduction: one entry for a single-file candidate, or multiple joint reduction targets. Build/config/data files and jars are listed in source_dependency_files.",
           "items": {
             "type": "string"
           }

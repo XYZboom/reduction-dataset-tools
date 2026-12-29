@@ -129,9 +129,9 @@ seed input tree.
 
 `scripts/gen_unknown_loc_entries.py` accepts the `seed_files` list already used
 by some `verification.json` files.  When `verification.json` declares
-`reduction_targets`, all existing declared files are preserved as joint targets
-(including build/data files); otherwise all language source files are the
-reduction targets.  Paths are preserved relative to `verify/<candidate>/`.
+`reduction_targets`, their existing language source files are preserved as
+joint targets; non-source build/config/data files stay dependencies. Otherwise
+all language source files are the reduction targets.  Paths are preserved relative to `verify/<candidate>/`.
 
 ## Environment
 

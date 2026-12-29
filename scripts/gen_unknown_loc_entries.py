@@ -79,12 +79,11 @@ SOURCE_EXTENSIONS = {
 def split_input_scope(input_files, declared_targets, language):
     """Return (reduction_targets, source_dependency_files).
 
-    reduction_targets is the authoritative list of files subject to
-    reduction.  When the verification entry declares targets, every existing
-    declared file is kept (including joint non-source build/data files).  When
-    no single target was found (declared_targets is empty), all source files
-    of the entry language are the joint reduction targets.  Every remaining
-    input file is a dependency/support file required by the oracle.
+    reduction_targets contains only source files of the entry language that
+    are subject to reduction; non-source build/config/data files and jars are
+    dependency/support files.  When the verification entry declares targets,
+    their existing source files are kept; otherwise all source files of the
+    entry language are the joint reduction targets.
     """
     lang = (language or "c").lower()
     exts = SOURCE_EXTENSIONS.get(lang, set())
@@ -92,9 +91,8 @@ def split_input_scope(input_files, declared_targets, language):
     for rel in (declared_targets or []):
         if rel in input_files and rel not in declared:
             declared.append(rel)
-    if declared:
-        targets = declared
-    else:
+    targets = [rel for rel in declared if Path(rel).suffix.lower() in exts]
+    if not targets:
         targets = [rel for rel in input_files if Path(rel).suffix.lower() in exts]
     dep_files = [rel for rel in input_files if rel not in set(targets)]
     return targets, dep_files
