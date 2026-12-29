@@ -300,8 +300,8 @@ def main():
         input_sha = {rel: sha256_file(dest / rel) for rel in input_files}
         note = ("the bug-triggering reproducer from the bug report" if not multi_file
                 else "the multi-file bug-triggering reproducer project from the bug report; "
-                     "input.reduction_targets lists all files subject to reduction "
-                     "(single-target or joint targets, with no primary field); "
+                     "input.reduction_targets lists all source files subject to reduction "
+                     "(single-target or joint source targets, with no primary field); "
                      "input.source_dependency_files lists dependency/support files required by the oracle")
 
         resources = v.get("resources") or {}
