@@ -47,11 +47,19 @@ def validate_entry(entry_dir: Path) -> list[str]:
         if not (entry_dir / rel).is_file():
             problems.append(f"{entry_dir.name}: missing required file '{rel}'")
 
-    # The seed program of the entry, as its family names it (or the entry's
-    # declared primary input for families whose seed names vary).
+    # Every entry must explicitly list its reduction targets and have no
+    # legacy primary field.
+    inp = metadata.get("input", {})
+    if "primary" in inp:
+        problems.append(f"{entry_dir.name}: input.primary is forbidden; use reduction_targets")
+    targets = inp.get("reduction_targets") or []
+    if not targets:
+        problems.append(f"{entry_dir.name}: missing input.reduction_targets")
+    for rel in targets:
+        if not (entry_dir / rel).is_file():
+            problems.append(f"{entry_dir.name}: missing reduction target '{rel}'")
     compiler = metadata.get("compiler", "")
-    seed_rel = (metadata.get("input", {}).get("primary")
-                or SEED_FILES.get(compiler, "input/small.c"))
+    seed_rel = targets[0] if targets else SEED_FILES.get(compiler, "input/small.c")
     if not (entry_dir / seed_rel).is_file():
         problems.append(f"{entry_dir.name}: missing required file '{seed_rel}'")
     for rel in metadata.get("input", {}).get("files", []):

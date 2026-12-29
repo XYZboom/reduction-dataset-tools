@@ -40,22 +40,21 @@ def entry_dirs() -> list[Path]:
 
 
 def seed_of(entry_dir: Path) -> Path | None:
-    """The primary seed file of the entry, as its metadata names it."""
+    """A seed path for the entry: its sole reduction target when single-file.
+
+    Multi-target entries have no primary file and are checked by running
+    predict.sh without arguments (the full input tree).
+    """
     meta = json.loads((entry_dir / "metadata.json").read_text(encoding="utf-8"))
-    primary = meta.get("input", {}).get("primary")
-    if primary:
-        return entry_dir / primary
-    files = meta.get("input", {}).get("files", [])
-    if not files:
-        return None
-    return entry_dir / files[0]
+    targets = meta.get("input", {}).get("reduction_targets", [])
+    if len(targets) == 1:
+        return entry_dir / targets[0]
+    return None
 
 
 def check(entry_dir: Path, image: str | None, timeout: int) -> dict:
     entry_id = entry_dir.name
     seed = seed_of(entry_dir)
-    if seed is None or not seed.is_file():
-        return {"entry": entry_id, "verdict": "no_seed", "exit_code": None, "seconds": 0.0}
 
     env = dict(os.environ)
     if image:
@@ -64,8 +63,13 @@ def check(entry_dir: Path, image: str | None, timeout: int) -> dict:
 
     start = time.monotonic()
     try:
+        argv = ["./predict.sh"]
+        if seed is not None:
+            if not seed.is_file():
+                return {"entry": entry_id, "verdict": "no_seed", "exit_code": None, "seconds": 0.0}
+            argv.append(str(seed.relative_to(entry_dir)))
         proc = subprocess.run(
-            ["./predict.sh", str(seed.relative_to(entry_dir))],
+            argv,
             cwd=entry_dir, env=env, capture_output=True, text=True, timeout=timeout + 60,
         )
     except subprocess.TimeoutExpired:

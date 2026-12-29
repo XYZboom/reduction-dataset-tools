@@ -100,7 +100,7 @@
     },
     "input": {
       "type": "object",
-      "description": "Seed input layout. Multi-file entries list every input file and name the candidate-replaceable file in primary.",
+      "description": "Seed input layout. input.reduction_targets is the authoritative list of files subject to reduction (one entry for a single-file candidate, multiple entries for joint reduction targets). There is no primary field.",
       "additionalProperties": false,
       "properties": {
         "directory": {
@@ -111,9 +111,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "primary": {
-          "type": "string"
         },
         "sha256": {
           "type": "object",
@@ -126,7 +123,7 @@
         },
         "reduction_targets": {
           "type": "array",
-          "description": "Source files of the entry language that are subject to reduction; input.primary is always included.",
+          "description": "All files subject to reduction: one entry for a single-file candidate, or multiple joint reduction targets. All other input files are listed in source_dependency_files.",
           "items": {
             "type": "string"
           }

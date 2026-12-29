@@ -106,29 +106,32 @@ and the XML oracles read `$XML_JAR_DIR` from the environment of the container.
 ## Multi-file entries
 
 An entry whose seed is a project rather than one source file keeps the whole
-project under `input/`.  `metadata.json` lists every input file and names the
-file a candidate replaces:
+project under `input/`.  `metadata.json` lists every input file, the files
+subject to reduction, and the dependency/support files.  There is no primary
+field: `input.reduction_targets` is authoritative:
 
 ```json
 "input": {
   "directory": "input",
   "files": ["input/seed/main.go", "input/seed/go.mod", "input/seed/p/p.go"],
-  "primary": "input/seed/main.go",
+  "reduction_targets": ["input/seed/main.go", "input/seed/p/p.go"],
+  "source_dependency_files": ["input/seed/go.mod"],
   "sha256": { "...": "..." }
 }
 ```
 
-`predict.sh` copies the complete `input/` tree into the container work directory
-for every candidate, then replaces the primary path with the candidate file (or
-overlays a candidate directory).  Thus the oracle runs in a directory containing
-all seed files.  For a multi-file entry, `./predict.sh <directory>` treats that
-directory as one candidate project (a single-file entry keeps the batch
-behaviour: every file in the directory is a candidate).
+`predict.sh` copies the complete `input/` tree into the container work
+directory for every candidate.  A single-file candidate is accepted only when
+`reduction_targets` has exactly one entry and replaces that file.  Joint
+multi-target entries have no primary and require a candidate directory
+overlaying the input tree.  With no arguments `predict.sh` runs the complete
+seed input tree.
 
 `scripts/gen_unknown_loc_entries.py` accepts the `seed_files` list already used
-by some `verification.json` files (with `seed_file` as the primary).  Paths are
-preserved relative to `verify/<candidate>/`, and `input.files` / `input.primary`
-are generated from them.
+by some `verification.json` files.  When `verification.json` declares
+`reduction_targets`, all existing declared files are preserved as joint targets
+(including build/data files); otherwise all language source files are the
+reduction targets.  Paths are preserved relative to `verify/<candidate>/`.
 
 ## Environment
 

@@ -76,13 +76,15 @@ SOURCE_EXTENSIONS = {
 }
 
 
-def split_input_scope(input_files, primary, declared_targets, language):
-    """Return (reduced_source_targets, source_dependency_files).
+def split_input_scope(input_files, declared_targets, language):
+    """Return (reduction_targets, source_dependency_files).
 
-    reduction_targets only contains source files of the entry language that are
-    actually subject to reduction.  All remaining input files (dependency
-    jars, config/data files, support source siblings) are source dependencies
-    required by the oracle and must stay in the input tree unchanged.
+    reduction_targets is the authoritative list of files subject to
+    reduction.  When the verification entry declares targets, every existing
+    declared file is kept (including joint non-source build/data files).  When
+    no single target was found (declared_targets is empty), all source files
+    of the entry language are the joint reduction targets.  Every remaining
+    input file is a dependency/support file required by the oracle.
     """
     lang = (language or "c").lower()
     exts = SOURCE_EXTENSIONS.get(lang, set())
@@ -90,11 +92,10 @@ def split_input_scope(input_files, primary, declared_targets, language):
     for rel in (declared_targets or []):
         if rel in input_files and rel not in declared:
             declared.append(rel)
-    if primary not in declared:
-        declared.insert(0, primary)
-    targets = [rel for rel in declared if Path(rel).suffix.lower() in exts]
-    if primary not in targets:
-        targets.insert(0, primary)
+    if declared:
+        targets = declared
+    else:
+        targets = [rel for rel in input_files if Path(rel).suffix.lower() in exts]
     dep_files = [rel for rel in input_files if rel not in set(targets)]
     return targets, dep_files
 
@@ -115,12 +116,9 @@ def normalize_existing_entries():
         meta = json.loads(raw)
         inp = meta.get("input", {})
         input_files = inp.get("files") or []
-        primary = inp.get("primary")
-        if not primary or primary not in input_files:
-            print("SKIP missing primary", meta_path)
-            continue
-        declared = inp.get("reduction_targets") or [primary]
-        targets, deps = split_input_scope(input_files, primary, declared, meta.get("language"))
+        inp.pop("primary", None)
+        declared = inp.get("reduction_targets") or []
+        targets, deps = split_input_scope(input_files, declared, meta.get("language"))
         inp["reduction_targets"] = targets
         inp["source_dependency_files"] = deps
         note = inp.get("note", "")
@@ -304,8 +302,9 @@ def main():
         input_sha = {rel: sha256_file(dest / rel) for rel in input_files}
         note = ("the bug-triggering reproducer from the bug report" if not multi_file
                 else "the multi-file bug-triggering reproducer project from the bug report; "
-                     "input.primary names the file a candidate replaces, the other input "
-                     "files are its support siblings")
+                     "input.reduction_targets lists all files subject to reduction "
+                     "(single-target or joint targets, with no primary field); "
+                     "input.source_dependency_files lists dependency/support files required by the oracle")
 
         resources = v.get("resources") or {}
         pred = render(eid, oracle, image, r["url"], oracle_arg,
@@ -340,7 +339,6 @@ def main():
             "input": {
                 "directory": "input",
                 "files": input_files,
-                "primary": primary_meta,
                 "sha256": input_sha,
                 "note": note,
             },
@@ -383,7 +381,7 @@ def main():
                     tlist.append("input/" + rel)
             declared_rels = tlist
         source_targets, dep_files = split_input_scope(
-            input_files, primary_meta, declared_rels or [primary_meta], meta["language"])
+            input_files, declared_rels, meta["language"])
         meta["input"]["reduction_targets"] = source_targets
         meta["input"]["source_dependency_files"] = dep_files
         (dest / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
