@@ -12,7 +12,7 @@ Ordering for running reduction experiments over the 35 verified entries in the r
 ## Phases
 
 - **P1 (ranks 1-11)**: quick pilot/calibration. Run these first to validate the experiment harness and measure actual oracle calls per token. 11 entries, 7.41 s seed total, 155,717 tokens, score sum 76.1k.
-- **P2 (ranks 12-24)**: standard batch. 13 entries, 25.78 s seed total, 1,599,281 tokens, score sum 997.6k.
+- **P2 (ranks 12-24)**: standard batch. 13 entries, 25.78 s seed total, 1,600,215 tokens, score sum 1001.9k.
 - **P3 (ranks 25-32)**: heavy batch. Run after P1/P2; budget extra wall clock for `checkerframework-6430`, `clang-140584`, `javac-8319461`, `clang-55798`. 8 entries, 41.26 s seed total, 2,318,883 tokens, score sum 3537.2k.
 - **P4 (ranks 33-35)**: very heavy tail. Run separately with per-entry checkpoints; start with `clang-55798`, then `checkerframework-6566`, then `ecj-5567`. 3 entries, 28.10 s seed total, 940,995 tokens, score sum 4704.4k.
 
@@ -31,8 +31,8 @@ Ordering for running reduction experiments over the 35 verified entries in the r
 | 9 | P1 | `checkerframework-689` | 1 | 1.57 | 6430 | 10.1 |
 | 10 | P1 | `ecj-177` | 1 | 1.34 | 8515 | 11.4 |
 | 11 | P1 | `clang-25650` | 1 | 0.30 | 68141 | 20.4 |
-| 12 | P2 | `rust-162109` | 3 | 4.56 | 5318 | 24.3 |
-| 13 | P2 | `rust-166712` | 19 | 0.27 | 94692 | 25.6 |
+| 12 | P2 | `rust-166712` | 19 | 0.27 | 94692 | 25.6 |
+| 13 | P2 | `rust-162109` | 3 | 4.56 | 6252 | 28.5 |
 | 14 | P2 | `checkerframework-1838` | 1 | 6.78 | 5280 | 35.8 |
 | 15 | P2 | `kotlin-71369` | 1 | 2.53 | 17426 | 44.1 |
 | 16 | P2 | `rust-162124` | 3 | 2.46 | 18356 | 45.2 |
@@ -56,7 +56,7 @@ Ordering for running reduction experiments over the 35 verified entries in the r
 | 34 | P4 | `checkerframework-6566` | 86 | 19.81 | 77156 | 1528.5 |
 | 35 | P4 | `ecj-5567` | 101 | 3.46 | 727308 | 2516.5 |
 
-**Totals**: 35 entries, 102.55 s seed time, 5,014,876 cl100k_base tokens (deduplicated over byte-identical target copies).
+**Totals**: 35 entries, 102.55 s seed time, 5,015,810 cl100k_base tokens (deduplicated over byte-identical target copies).
 
 ## Execution rules for the next experiment runner
 
