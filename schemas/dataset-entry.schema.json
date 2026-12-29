@@ -123,6 +123,20 @@
         },
         "note": {
           "type": "string"
+        },
+        "reduction_targets": {
+          "type": "array",
+          "description": "Source files of the entry language that are subject to reduction; input.primary is always included.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_dependency_files": {
+          "type": "array",
+          "description": "Input files required by the oracle as dependencies/support but not reduced by the reducer.",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },

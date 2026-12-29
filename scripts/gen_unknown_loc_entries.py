@@ -65,6 +65,77 @@ LANG = {"gcc": "c", "clang": "c", "rust": "rust", "javac": "java", "ecj": "java"
         "checkerframework": "java", "kotlin": "kotlin", "go": "go"}
 
 
+SOURCE_EXTENSIONS = {
+    "java": {".java"},
+    "rust": {".rs"},
+    "go": {".go"},
+    "kotlin": {".kt"},
+    "c": {".c", ".h"},
+    "c++": {".cpp", ".cc", ".cxx", ".c++", ".h", ".hpp", ".hh", ".hxx"},
+    "cpp": {".cpp", ".cc", ".cxx", ".c++", ".h", ".hpp", ".hh", ".hxx"},
+}
+
+
+def split_input_scope(input_files, primary, declared_targets, language):
+    """Return (reduced_source_targets, source_dependency_files).
+
+    reduction_targets only contains source files of the entry language that are
+    actually subject to reduction.  All remaining input files (dependency
+    jars, config/data files, support source siblings) are source dependencies
+    required by the oracle and must stay in the input tree unchanged.
+    """
+    lang = (language or "c").lower()
+    exts = SOURCE_EXTENSIONS.get(lang, set())
+    declared = []
+    for rel in (declared_targets or []):
+        if rel in input_files and rel not in declared:
+            declared.append(rel)
+    if primary not in declared:
+        declared.insert(0, primary)
+    targets = [rel for rel in declared if Path(rel).suffix.lower() in exts]
+    if primary not in targets:
+        targets.insert(0, primary)
+    dep_files = [rel for rel in input_files if rel not in set(targets)]
+    return targets, dep_files
+
+
+def normalize_existing_entries():
+    """Migrate existing metadata.json to explicit input scope fields in place.
+
+    Does not move/delete any input file and does not touch predict.sh; oracle
+    behaviour is unchanged.  Only metadata.json is rewritten.
+    """
+    meta_paths = sorted((DATASET / "datasets").glob("*/*/metadata.json"))
+    changed = 0
+    for meta_path in meta_paths:
+        entry_dir = meta_path.parent
+        raw = meta_path.read_text()
+        m = re.search(r'\n( +)"', raw)
+        indent = len(m.group(1)) if m else 2
+        meta = json.loads(raw)
+        inp = meta.get("input", {})
+        input_files = inp.get("files") or []
+        primary = inp.get("primary")
+        if not primary or primary not in input_files:
+            print("SKIP missing primary", meta_path)
+            continue
+        declared = inp.get("reduction_targets") or [primary]
+        targets, deps = split_input_scope(input_files, primary, declared, meta.get("language"))
+        inp["reduction_targets"] = targets
+        inp["source_dependency_files"] = deps
+        note = inp.get("note", "")
+        if note.startswith("all ") and "jointly reducible" in note:
+            inp["note"] = (
+                "the multi-file bug-triggering reproducer project from the bug report; "
+                "input.reduction_targets lists the source files that are reduced, "
+                "input.source_dependency_files lists dependency/support files required by the oracle"
+            )
+        meta_path.write_text(json.dumps(meta, indent=indent) + "\n")
+        changed += 1
+        print(f"{meta['entry_id']}: targets={len(targets)} deps={len(deps)}")
+    print(f"normalized {changed} entries")
+
+
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with p.open("rb") as f:
@@ -117,6 +188,9 @@ def oracle_accepts_directory(oracle: str) -> bool:
 
 
 def main():
+    if "--normalize-existing" in sys.argv:
+        normalize_existing_entries()
+        return
     rows = list(csv.DictReader(MATRIX.open()))
     seen = set()
     made = []
@@ -296,6 +370,7 @@ def main():
             },
         }
         rt = v.get("reduction_targets")
+        declared_rels = []
         if rt:
             tlist = []
             for item in rt:
@@ -306,7 +381,11 @@ def main():
                     print("BAD REDUCTION TARGET", cand, item); continue
                 if ("input/" + rel) in input_sha:
                     tlist.append("input/" + rel)
-            meta["input"]["reduction_targets"] = tlist
+            declared_rels = tlist
+        source_targets, dep_files = split_input_scope(
+            input_files, primary_meta, declared_rels or [primary_meta], meta["language"])
+        meta["input"]["reduction_targets"] = source_targets
+        meta["input"]["source_dependency_files"] = dep_files
         (dest / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
         made.append((comp_dir, eid, cand))
         print("OK", comp_dir, eid, cand, flush=True)
