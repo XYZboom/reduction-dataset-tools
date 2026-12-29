@@ -53,7 +53,7 @@ FAMILIES = {
         "upstream": "xml",
         "image": "program-reduction/toolchain-xml:latest",
         "language": "xml",
-        "defect_class": "wrong-result",
+        "defect_class": "wrong-code",
     },
 }
 

@@ -125,7 +125,7 @@ def main() -> int:
     parser.add_argument("--image", required=True, help="Docker image providing the toolchain")
     parser.add_argument("--language", default="c")
     parser.add_argument("--defect-class", default="compiler-ice",
-                        choices=["compiler-ice", "miscompilation", "wrong-result", "crash", "hang"])
+                        choices=["compiler-ice", "miscompilation", "wrong-code", "crash", "hang"])
     parser.add_argument("--source-repo", default=None,
                         help="Git repository the source dir belongs to (for provenance)")
     parser.add_argument("--notes", default="")

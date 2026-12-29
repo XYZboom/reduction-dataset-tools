@@ -54,7 +54,8 @@
       "enum": [
         "compiler-ice",
         "miscompilation",
-        "wrong-result",
+        "wrong-code",
+        "accept-invalid",
         "crash",
         "hang",
         "diagnostic",

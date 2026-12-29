@@ -59,7 +59,7 @@ OLD_GCC_IMAGE = "program-reduction/toolchain-gcc:latest"
 OLD_GCC_CANDIDATES = {"gcc-pr55993-ii", "gcc-pr58569-ii", "gcc-pr71848-ii"}
 
 DEFECT = {"compile-crash": "compiler-ice", "compile-hang": "hang", "exec-crash": "crash",
-          "wrong-code": "wrong-result", "diagnostic": "diagnostic", "reject-valid": "reject-valid",
+          "wrong-code": "wrong-code", "diagnostic": "diagnostic", "reject-valid": "reject-valid",
           "accept-invalid": "accept-invalid"}
 LANG = {"gcc": "c", "clang": "c", "rust": "rust", "javac": "java", "ecj": "java",
         "checkerframework": "java", "kotlin": "kotlin", "go": "go"}
