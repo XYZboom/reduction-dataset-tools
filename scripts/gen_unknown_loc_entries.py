@@ -59,7 +59,8 @@ OLD_GCC_IMAGE = "program-reduction/toolchain-gcc:latest"
 OLD_GCC_CANDIDATES = {"gcc-pr55993-ii", "gcc-pr58569-ii", "gcc-pr71848-ii"}
 
 DEFECT = {"compile-crash": "compiler-ice", "compile-hang": "hang", "exec-crash": "crash",
-          "wrong-code": "wrong-result", "diagnostic": "diagnostic", "reject-valid": "reject-valid"}
+          "wrong-code": "wrong-result", "diagnostic": "diagnostic", "reject-valid": "reject-valid",
+          "accept-invalid": "accept-invalid"}
 LANG = {"gcc": "c", "clang": "c", "rust": "rust", "javac": "java", "ecj": "java",
         "checkerframework": "java", "kotlin": "kotlin", "go": "go"}
 
@@ -91,19 +92,23 @@ def rewrite(txt: str) -> str:
 
 
 def entry_id(comp, cand):
-    part = cand.split("#", 1)[1] if "#" in cand else cand
+    base = cand.rsplit("/", 1)[-1]
+    part = base.split("#", 1)[1] if "#" in base else base
     m = re.search(r"(\d+)", part)
     return f"{comp}-{m.group(1)}"
 
 
-def render(entry_id_str, oracle, image, upstream_path, cand_name):
+def render(entry_id_str, oracle, image, upstream_path, cand_name,
+           memory="2g", pids_limit=128):
     tpl = TEMPLATE
     return (tpl.replace("{{ENTRY_ID}}", entry_id_str)
                .replace("{{ORACLE_UPSTREAM_PATH}}", upstream_path)
                .replace("{{ORACLE_SHA256}}", hashlib.sha256(oracle.encode()).hexdigest())
                .replace("{{CANDIDATE_NAME}}", cand_name)
                .replace("{{ORACLE_BODY}}", oracle.rstrip("\n"))
-               .replace("{{IMAGE}}", image))
+               .replace("{{IMAGE}}", image)
+               .replace("{{PREDICT_MEMORY}}", str(memory))
+               .replace("{{PIDS_LIMIT}}", str(pids_limit)))
 
 
 def oracle_accepts_directory(oracle: str) -> bool:
@@ -228,7 +233,10 @@ def main():
                      "input.primary names the file a candidate replaces, the other input "
                      "files are its support siblings")
 
-        pred = render(eid, oracle, image, r["url"], oracle_arg)
+        resources = v.get("resources") or {}
+        pred = render(eid, oracle, image, r["url"], oracle_arg,
+                      memory=resources.get("memory", "2g"),
+                      pids_limit=resources.get("pids_limit", 128))
         (dest / "predict.sh").write_text(pred)
         (dest / "predict.sh").chmod(0o755)
 
