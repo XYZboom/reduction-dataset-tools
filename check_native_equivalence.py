@@ -111,7 +111,7 @@ def main() -> int:
 
     entry_dir, metadata = load_entry(args.entry)
     image = metadata["image_id"]
-    oracle = entry_dir / metadata["oracle"]["canonical"]
+    oracle = entry_dir / metadata["oracle"].get("canonical", "predict.sh")
     toolchain_bin = args.toolchain_dir / "bin"
     for tool in ("clang-3.6.0", "clang-7.1.0", "gcc-7.1.0"):
         if not (toolchain_bin / tool).exists():

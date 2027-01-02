@@ -1,6 +1,6 @@
 # Experiment execution order for program-reduction entries
 
-Ordering for running reduction experiments over the 35 verified entries in the reviewed final dataset: fastest / cheapest first.
+Ordering for running reduction experiments over the 34 verified entries in the reviewed final dataset: fastest / cheapest first.
 
 ## Scoring and measurement
 
@@ -12,14 +12,15 @@ Ordering for running reduction experiments over the 35 verified entries in the r
 ## Phases
 
 - **P1 (ranks 1-11)**: quick pilot/calibration. Run these first to validate the experiment harness and measure actual oracle calls per token. 11 entries, 7.41 s seed total, 155,717 tokens, score sum 76.1k.
-- **P2 (ranks 12-24)**: standard batch. 13 entries, 25.78 s seed total, 1,600,215 tokens, score sum 1001.9k.
-- **P3 (ranks 25-32)**: heavy batch. Run after P1/P2; budget extra wall clock for `checkerframework-6430`, `clang-140584`, `javac-8319461`, `clang-55798`. 8 entries, 41.26 s seed total, 2,318,883 tokens, score sum 3537.2k.
-- **P4 (ranks 33-35)**: very heavy tail. Run separately with per-entry checkpoints; start with `clang-55798`, then `checkerframework-6566`, then `ecj-5567`. 3 entries, 28.10 s seed total, 940,995 tokens, score sum 4704.4k.
+- **P2 (ranks 12-24)**: standard batch. 13 entries, 25.78 s seed total, 1,600,215 tokens, score sum 1002.0k.
+- **P3 (ranks 25-31)**: heavy batch. Run after P1/P2; budget extra wall clock for `checkerframework-6430`, `clang-140584`, `javac-8319461`, `clang-55798`. 7 entries, 40.73 s seed total, 1,465,199 tokens, score sum 3084.8k.
+- **P4 (ranks 32-34)**: very heavy tail. Run separately with per-entry checkpoints; start with `clang-55798`, then `checkerframework-6566`, then `ecj-5567`. 3 entries, 28.10 s seed total, 940,995 tokens, score sum 4704.4k.
 
 ## Ranked entries
 
 | rank | phase | entry | targets | seed_time_s | tokens | score_k |
 |---:|:---:|---|---:|---:|---:|---:|
+
 | 1 | P1 | `gcc-72845` | 1 | 0.17 | 4626 | 0.8 |
 | 2 | P1 | `gcc-111059` | 1 | 0.15 | 5776 | 0.9 |
 | 3 | P1 | `rust-160242` | 1 | 0.24 | 6407 | 1.5 |
@@ -47,16 +48,15 @@ Ordering for running reduction experiments over the 35 verified entries in the r
 | 25 | P3 | `kotlin-13555` | 59 | 6.44 | 45360 | 292.1 |
 | 26 | P3 | `clang-59152` | 6 | 5.22 | 63735 | 332.7 |
 | 27 | P3 | `checkerframework-691` | 1 | 6.96 | 50065 | 348.5 |
-| 28 | P3 | `rust-166566` | 60 | 0.53 | 853684 | 452.5 |
-| 29 | P3 | `rust-162245` | 312 | 4.20 | 115177 | 483.7 |
-| 30 | P3 | `checkerframework-6430` | 69 | 11.34 | 47004 | 533.0 |
-| 31 | P3 | `clang-140584` | 20 | 0.51 | 1051716 | 536.4 |
-| 32 | P3 | `javac-8319461` | 221 | 6.06 | 92142 | 558.4 |
-| 33 | P4 | `clang-55798` | 17 | 4.83 | 136531 | 659.4 |
-| 34 | P4 | `checkerframework-6566` | 86 | 19.81 | 77156 | 1528.5 |
-| 35 | P4 | `ecj-5567` | 101 | 3.46 | 727308 | 2516.5 |
+| 28 | P3 | `rust-162245` | 312 | 4.20 | 115177 | 483.7 |
+| 29 | P3 | `checkerframework-6430` | 69 | 11.34 | 47004 | 533.0 |
+| 30 | P3 | `clang-140584` | 20 | 0.51 | 1051716 | 536.4 |
+| 31 | P3 | `javac-8319461` | 221 | 6.06 | 92142 | 558.4 |
+| 32 | P4 | `clang-55798` | 17 | 4.83 | 136531 | 659.4 |
+| 33 | P4 | `checkerframework-6566` | 86 | 19.81 | 77156 | 1528.5 |
+| 34 | P4 | `ecj-5567` | 101 | 3.46 | 727308 | 2516.5 |
 
-**Totals**: 35 entries, 102.55 s seed time, 5,015,810 cl100k_base tokens (deduplicated over byte-identical target copies).
+**Totals**: 34 entries, 102.02 s seed time, 4,162,126 cl100k_base tokens (deduplicated over byte-identical target copies).
 
 ## Execution rules for the next experiment runner
 

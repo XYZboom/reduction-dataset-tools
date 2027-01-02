@@ -53,7 +53,7 @@ def main() -> int:
         subprocess.run(subprocess_run, check=True)
 
     # Oracle variants: every non-canonical oracle script in oracle/.
-    canonical = metadata["oracle"]["canonical"]
+    canonical = metadata["oracle"].get("canonical", "predict.sh")
     variants = []
     for path in sorted((entry_dir / "oracle").glob("*.sh")):
         rel = f"oracle/{path.name}"

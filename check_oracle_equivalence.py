@@ -94,7 +94,7 @@ def main() -> int:
 
     entry_dir, metadata = load_entry(args.entry)
     image = metadata["image_id"]
-    canonical = entry_dir / metadata["oracle"]["canonical"]
+    canonical = entry_dir / metadata["oracle"].get("canonical", "predict.sh")
     variant = entry_dir / args.variant if args.variant else None
     if variant is not None and not variant.is_file():
         raise SystemExit(f"variant not found: {variant}")
@@ -186,7 +186,7 @@ def main() -> int:
 
     report = {
         "entry": args.entry,
-        "canonical": metadata["oracle"]["canonical"],
+        "canonical": metadata["oracle"].get("canonical", "predict.sh"),
         "variant": args.variant,
         "num_candidates": len(candidates),
         "canonical_preserved": preserved,
