@@ -56,7 +56,7 @@ def run_oracle(image: str, oracle: Path, candidate: Path, work_root: Path,
     command = [
         "docker", "run", "--rm", "--name", container, "--network", "none",
         "--cpus", str(cpus), "--memory", memory, "--memory-swap", memory,
-        "--pids-limit", "128", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+        "--pids-limit", "512", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
         "--user", f"{os.getuid()}:{os.getgid()}",
         "--volume", f"{work}:/results:rw",
         "--volume", f"{work / 'small.c'}:/results/small.c:ro",

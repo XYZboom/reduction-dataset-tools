@@ -166,7 +166,7 @@ def entry_id(comp, cand):
 
 
 def render(entry_id_str, oracle, image, upstream_path, cand_name,
-           memory="2g", pids_limit=128):
+           memory="2g", pids_limit=512):
     tpl = TEMPLATE
     return (tpl.replace("{{ENTRY_ID}}", entry_id_str)
                .replace("{{ORACLE_UPSTREAM_PATH}}", upstream_path)
@@ -307,7 +307,7 @@ def main():
         resources = v.get("resources") or {}
         pred = render(eid, oracle, image, r["url"], oracle_arg,
                       memory=resources.get("memory", "2g"),
-                      pids_limit=resources.get("pids_limit", 128))
+                      pids_limit=resources.get("pids_limit", 512))
         (dest / "predict.sh").write_text(pred)
         (dest / "predict.sh").chmod(0o755)
 

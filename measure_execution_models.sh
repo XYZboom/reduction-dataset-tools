@@ -26,7 +26,7 @@ for c in $CAND; do
   d="$WORK/a-$(basename "$c")"; mkdir -p "$d"; cp "$c" "$d/small.c"
   cp "$DATASET_ROOT/datasets/clang/$ENTRY/oracle/r.sh" "$d/r.sh"
   docker run --rm --network none --cpus 2 --memory 2g --memory-swap 2g \
-    --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+    --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges \
     --user "$(id -u):$(id -g)" \
     --volume "$d:/results:rw" --volume "$d/small.c:/results/small.c:ro" \
     --volume "$d/r.sh:/results/r.sh:ro" --workdir /results \
